@@ -618,5 +618,46 @@ class ShellAyEggTests(unittest.TestCase):
             self.assertFalse(session.exec('print("ay")').get('ay', False))
 
 
+class ShellVictoryEggTests(unittest.TestCase):
+    """Bare cheat words play a clip instead of raising NameError.
+
+    Flags are named after the clips, not the commands: the route already
+    uses "success" to mean "the request worked".
+    """
+
+    def _session(self):
+        import threading
+        from jojo_code.shell import ShellSession
+
+        session = ShellSession.__new__(ShellSession)
+        session._lock = threading.Lock()
+        session._timeout = 5
+        session.last_used = 0
+        return session
+
+    def test_success_and_victory_carry_their_own_flags(self):
+        session = self._session()
+        result = session.exec('success')
+        self.assertTrue(result['mission_passed'])
+        self.assertNotIn('success', result)
+        self.assertEqual(result['error'], '')
+        self.assertTrue(session.exec('victory')['victory_royale'])
+
+    def test_flags_are_case_and_space_insensitive(self):
+        session = self._session()
+        self.assertTrue(session.exec('  SUCCESS  ')['mission_passed'])
+        self.assertTrue(session.exec('  Victory  ')['victory_royale'])
+
+    def test_ordinary_code_does_not_set_flags(self):
+        from unittest import mock
+
+        session = self._session()
+        with mock.patch.object(session, '_send', return_value=None), \
+             mock.patch.object(session, '_read_reply', return_value={'output': 'success'}):
+            result = session.exec('print("success")')
+        self.assertFalse(result.get('mission_passed', False))
+        self.assertFalse(result.get('victory_royale', False))
+
+
 if __name__ == "__main__":
     unittest.main()

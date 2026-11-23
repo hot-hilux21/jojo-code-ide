@@ -343,7 +343,7 @@
   "shell.restarted": "The Python shell was started again, so what you had typed earlier is gone.",
   "shell.status_waiting": "The shell is ready.",
   "shell.timeout": "That took too long, so it was stopped. Look for a loop that never ends.",
-  "shell.title": "Python Shell",
+  "shell.title": "Shell",
   "sound.help": "A short sound when code starts, finishes, fails or waits for an answer. A soft click on buttons. Turn sound off if it distracts you.",
   "sound.label": "Sound effects",
   "speak.click": "Read a label when I click it",

@@ -6232,6 +6232,16 @@
     } catch (e) { /* a blocked sound never blocks the words */ }
   }
 
+  // Shell-only clips live in sfx/, beside ay.wav. Separate from playSound:
+  // that one loads audio/ and "success" is already the normal run sound.
+  function playShellSfx(file) {
+    if (!soundEnabled) return;
+    try {
+      var clip = new Audio((META.sfx || '/static/sfx/') + file);
+      clip.play().catch(function () {});
+    } catch (e) { /* a blocked sound never blocks the shell */ }
+  }
+
   function shellSay(text, isError) {
     if (text) {
       shellOutput.textContent += text + '\n';
@@ -6336,6 +6346,8 @@
         } else {
           shellSay(data.output);
         }
+        if (data.mission_passed) playShellSfx('gta-san-andreas-abertura-oficial.mp3');
+        if (data.victory_royale) playShellSfx('victory-royale.mp3');
         awardAchievement('first_shell');
         if (data.doom) awardAchievement('doom');
         if (data.doom) {

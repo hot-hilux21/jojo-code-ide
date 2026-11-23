@@ -343,7 +343,7 @@
   "shell.restarted": "El shell de Python se ha reiniciado, así que lo que habías escrito antes se ha perdido.",
   "shell.status_waiting": "El shell está listo.",
   "shell.timeout": "Eso ha tardado demasiado, así que se ha detenido. Busca un bucle que nunca termina.",
-  "shell.title": "Shell de Python",
+  "shell.title": "Shell",
   "sound.help": "Un sonido corto cuando tu código empieza, termina, falla o espera una respuesta, y un clic suave en los botones. Desactívalo si el sonido te distrae.",
   "sound.label": "Efectos de sonido",
   "speak.click": "Leer una etiqueta al pulsarla",

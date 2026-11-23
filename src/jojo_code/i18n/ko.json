@@ -343,7 +343,7 @@
   "shell.restarted": "Python 셸이 다시 시작되어 앞서 입력한 내용은 사라졌습니다.",
   "shell.status_waiting": "셸이 준비되었습니다.",
   "shell.timeout": "시간이 너무 오래 걸려 멈췄습니다. 끝나지 않는 반복문이 있는지 보세요.",
-  "shell.title": "Python 셸",
+  "shell.title": "셸",
   "sound.help": "코드가 시작, 종료, 실패하거나 답을 기다릴 때 짧은 소리가 납니다. 버튼에는 부드러운 딸깍 소리가 납니다. 방해가 되면 소리를 끄세요.",
   "sound.label": "효과음",
   "speak.click": "누르면 이름 읽기",

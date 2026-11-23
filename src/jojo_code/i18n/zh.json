@@ -343,7 +343,7 @@
   "shell.restarted": "Python shell 重新启动了，所以你之前输入的内容没有了。",
   "shell.status_waiting": "shell 准备好了。",
   "shell.timeout": "这个花了太久，所以被停掉了。找找有没有一直不结束的循环。",
-  "shell.title": "Python 交互终端",
+  "shell.title": "终端",
   "sound.help": "代码开始、结束、出错或等待回答时会有一声短音。按按钮时会有轻轻的咔哒声。如果声音让你分心，就关掉。",
   "sound.label": "音效",
   "speak.click": "我点击时读出标签",

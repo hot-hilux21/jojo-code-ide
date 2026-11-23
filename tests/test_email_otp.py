@@ -90,6 +90,30 @@ class EmailOtpTests(unittest.TestCase):
         self.assertTrue(users.verify(username, 'a newer passphrase'))
         self.assertFalse(users.verify(username, 'a long passphrase'))
 
+    def test_otp_reset_accepts_a_username(self):
+        username = self._register()
+        request = self.client.post('/api/auth/reset/request',
+                                   json={'username': username})
+        self.assertEqual(request.status_code, 200, request.get_data(as_text=True))
+        confirm = self.client.post('/api/auth/reset/confirm', json={
+            'username': username, 'code': CODE,
+            'new_password': 'a username reset passphrase',
+        })
+        self.assertEqual(confirm.status_code, 200, confirm.get_data(as_text=True))
+        self.assertTrue(users.verify(username, 'a username reset passphrase'))
+
+    def test_otp_reset_accepts_email_and_username_together(self):
+        username = self._register()
+        request = self.client.post('/api/auth/reset/request',
+                                   json={'username': username})
+        self.assertEqual(request.status_code, 200, request.get_data(as_text=True))
+        confirm = self.client.post('/api/auth/reset/confirm', json={
+            'username': 'ada@example.com', 'code': CODE,
+            'new_password': 'a mixed reset passphrase',
+        })
+        self.assertEqual(confirm.status_code, 200, confirm.get_data(as_text=True))
+        self.assertTrue(users.verify(username, 'a mixed reset passphrase'))
+
     def test_an_old_account_can_add_and_verify_an_email(self):
         # Older accounts predate email and hold only a password hash.
         saved = users.load_users()

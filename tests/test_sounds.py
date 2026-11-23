@@ -42,6 +42,21 @@ class AyClipTest(unittest.TestCase):
         self.assertTrue((ROOT / 'static' / 'sfx' / 'ay.wav').is_file())
 
 
+class ShellVictoryClipTest(unittest.TestCase):
+    def test_shell_cheat_words_play_their_clips(self):
+        self.assertIn('function playShellSfx(', APP_JS)
+        self.assertIn('data.mission_passed', APP_JS)
+        self.assertIn('data.victory_royale', APP_JS)
+        self.assertIn("playShellSfx('gta-san-andreas-abertura-oficial.mp3')", APP_JS)
+        self.assertIn("playShellSfx('victory-royale.mp3')", APP_JS)
+
+    def test_both_shell_clips_are_shipped(self):
+        self.assertTrue((ROOT / 'static' / 'sfx' / 'gta-san-andreas-abertura-oficial.mp3').is_file())
+        self.assertTrue((ROOT / 'static' / 'sfx' / 'victory-royale.mp3').is_file())
+        self.assertFalse((ROOT / 'static' / 'sfx' / 'mission-passed.wav').exists())
+        self.assertFalse((ROOT / 'static' / 'sfx' / 'victory-royale.wav').exists())
+
+
 class SoundSettingTest(unittest.TestCase):
     def test_sound_is_on_by_default(self):
         self.assertIs(routes.DEFAULT_CONFIG['sound_enabled'], True)

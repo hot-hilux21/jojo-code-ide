@@ -2240,6 +2240,8 @@ def shell_exec():
         'admin': bool(result.get('admin')),
         'ay': bool(result.get('ay')),
         'ay_stop': bool(result.get('ay_stop')),
+        'mission_passed': bool(result.get('mission_passed')),
+        'victory_royale': bool(result.get('victory_royale')),
     })
 
 @main_bp.route('/api/shell/reset', methods=['POST'])

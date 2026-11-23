@@ -229,6 +229,20 @@ class ShellSession:
                 return {
                     'output': '', 'error': '', 'error_type': '', 'ay_stop': True,
                 }
+            # Victory eggs: bare words that are not Python. The markers are
+            # named after the clips, not the commands: "success" is already
+            # the route's own "the request worked" flag.
+            word = code.strip().lower() if isinstance(code, str) else ''
+            if word == 'success':
+                return {
+                    'output': '', 'error': '', 'error_type': '',
+                    'mission_passed': True,
+                }
+            if word == 'victory':
+                return {
+                    'output': '', 'error': '', 'error_type': '',
+                    'victory_royale': True,
+                }
             proc = self._send({'code': code})
             result = self._read_reply(proc, timeout or self._timeout)
             # Cheat codes: a bare word that is not Python is still allowed

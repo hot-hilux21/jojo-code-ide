@@ -1,6 +1,6 @@
 """Regression tests for the security patches (pentest findings).
 
-Four findings, four guards:
+Five findings, five guards:
 
 1. Access-code compare must go through hmac.compare_digest and reject
    non-string input instead of crashing or coercing.
@@ -13,6 +13,11 @@ Four findings, four guards:
    or Sec-Fetch-Site: cross-site) before doing anything, while plain
    clients that send neither header (curl, the Flask test client,
    pywebview) still work.
+5. Sandbox blocks OS/code-execution escape hatches.
+
+OWASP regressions cover enforced controls only: login-gated user data,
+input checks, analytics access, session attribution, admin-only feedback,
+and desktop host validation.
 
 Isolation: routes.AUTH_FAIL is module-level and shared by every test
 in the process, so it is cleared before and after every test here.
@@ -35,7 +40,7 @@ SRC = str(REPO_ROOT / "src")
 if SRC not in sys.path:
     sys.path.append(SRC)
 
-from jojo_code import create_app, routes  # noqa: E402
+from jojo_code import create_app, routes, users  # noqa: E402
 
 
 class SecurityTestCase(unittest.TestCase):
@@ -304,5 +309,168 @@ class SandboxBlockTests(SecurityTestCase):
         routes.SANDBOX = False
  
  
+class OWASPRegressionTests(SecurityTestCase):
+    """Regressions for OWASP-style controls the app already enforces."""
+
+    def test_user_endpoints_require_a_session(self):
+        for path in ('/api/user/code', '/api/user/settings', '/api/user/files'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 403)
+                self.assertEqual(
+                    response.get_json(),
+                    {'success': False, 'error': 'not logged in'},
+                )
+
+        response = self.client.post(
+            '/api/user/avatar', json={'avatar': 'data:image/png;base64,AA'}
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            response.get_json(),
+            {'success': False, 'error': 'not logged in'},
+        )
+
+    def test_avatar_rejects_non_images_and_oversized_images(self):
+        with self.client.session_transaction() as session:
+            session['user_username'] = 'ada'
+
+        for avatar in ('javascript:alert(1)', 'https://example.com/a.png', ''):
+            with self.subTest(avatar=avatar):
+                response = self.client.post('/api/user/avatar', json={'avatar': avatar})
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.get_json(),
+                    {'success': False, 'error': 'bad image'},
+                )
+
+        response = self.client.post(
+            '/api/user/avatar',
+            json={'avatar': 'data:image/png;base64,' + 'A' * 400000},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.get_json(),
+            {'success': False, 'error': 'image too large'},
+        )
+
+    def test_saved_file_names_cannot_escape_the_account_folder(self):
+        with self.client.session_transaction() as session:
+            session['user_username'] = 'ada'
+
+        response = self.client.post(
+            '/api/user/files',
+            json={'name': '../../escaped.py', 'code': 'x = 1'},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()['success'])
+        account_dir = users.user_dir('ada')
+        self.assertEqual(response.get_json()['name'], 'escaped.py')
+        self.assertTrue((account_dir / 'files' / 'escaped.py').is_file())
+        self.assertFalse((account_dir / 'escaped.py').exists())
+        self.assertFalse((routes.CONFIG_DIR / 'escaped.py').exists())
+
+    def test_analytics_record_checks_access_code_and_event(self):
+        access_code = 'letmein'
+        routes.ACCESS_CODE = access_code
+        response = self.client.post(
+            '/api/analytics/record', json={'event': 'run'}
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.get_json(), {'success': False})
+
+        valid = {'event': 'run', 'access_code': access_code}
+        for event in ('', '   ', 42, None):
+            with self.subTest(event=event):
+                payload = dict(valid, event=event)
+                response = self.client.post('/api/analytics/record', json=payload)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.get_json(), {'success': False})
+
+    def test_feedback_checks_access_code_message_and_rating(self):
+        access_code = 'letmein'
+        routes.ACCESS_CODE = access_code
+        base = {
+            'access_code': access_code,
+            'positive': 'What worked',
+            'negative': 'What did not',
+            'rating': 5,
+        }
+        response = self.client.post('/api/feedback', json=dict(base, access_code='wrong'))
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            response.get_json(),
+            {'success': False, 'error': 'access required'},
+        )
+
+        for value in ('', '   ', None):
+            with self.subTest(value=value):
+                response = self.client.post('/api/feedback', json=dict(
+                    base, positive=value, negative=value
+                ))
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.get_json(),
+                    {'success': False, 'error': 'message required'},
+                )
+
+        for rating, expected in (('4', 4), ('9', 0), ('no', 0), (None, 0)):
+            with self.subTest(rating=rating):
+                with mock.patch.object(routes, '_award_action_xp'):
+                    response = self.client.post(
+                        '/api/feedback', json=dict(base, rating=rating)
+                    )
+                self.assertEqual(response.status_code, 200)
+                entry = json.loads(
+                    (routes.CONFIG_DIR / 'feedback.jsonl')
+                    .read_text(encoding='utf-8')
+                    .splitlines()[-1]
+                )
+                self.assertEqual(entry['rating'], expected)
+
+    def test_feedback_username_comes_from_session_not_client(self):
+        access_code = 'letmein'
+        routes.ACCESS_CODE = access_code
+        with self.client.session_transaction() as session:
+            session['user_username'] = 'ada'
+
+        with mock.patch.object(routes, '_award_action_xp'):
+            response = self.client.post('/api/feedback', json={
+                'access_code': access_code,
+                'positive': 'Good',
+                'negative': 'Bad',
+                'rating': 3,
+                'username': 'someone-else',
+            })
+        self.assertEqual(response.status_code, 200)
+        entry = json.loads(
+            (routes.CONFIG_DIR / 'feedback.jsonl')
+            .read_text(encoding='utf-8')
+            .splitlines()[-1]
+        )
+        self.assertEqual(entry['username'], 'ada')
+
+    def test_feedback_list_requires_admin(self):
+        response = self.client.get('/api/feedback/list')
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            response.get_json(),
+            {'success': False, 'error': 'admin required'},
+        )
+
+    def test_desktop_host_validation_blocks_public_hosts(self):
+        with mock.patch.object(routes, 'on_public_web', return_value=False):
+            app = create_app()
+            app.config['TESTING'] = True
+            client = app.test_client()
+            response = client.get('/', headers={'Host': 'evil.example'})
+            self.assertEqual(response.status_code, 403)
+            self.assertEqual(response.get_json(), {'error': 'Invalid host.'})
+            for host in ('localhost', '127.0.0.1'):
+                with self.subTest(host=host):
+                    response = client.get('/', headers={'Host': host})
+                    self.assertNotEqual(response.status_code, 403)
+
+
 if __name__ == "__main__":
     unittest.main()
