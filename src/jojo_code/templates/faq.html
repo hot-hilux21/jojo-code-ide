@@ -3,10 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="{{ page_bg if page_bg else '#0d0d0d' }}">
   <title>Frequently Asked Questions - Jojo Code</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ version }}-{{ build_commit }}">
+  {% for face in font_faces %}
+  <link rel="preload" as="font" type="font/ttf" crossorigin href="{{ face.url }}">
+  {% endfor %}
   <style>
+    :root { color-scheme: {{ color_scheme or 'dark' }}; }
     {% for face in font_faces %}
     @font-face {
       font-family: '{{ face.family }}';
@@ -21,16 +26,19 @@
        partway down a long page. */
     html, body { height: auto; }
     body { min-height: 100vh; }
+    h1 { text-wrap: balance; }
+    a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   </style>
 </head>
 <body data-theme="{{ theme }}"
       style="--font-family: {{ font_family }}; {% if page_bg %}--bg: {{ page_bg }};{% endif %}{% if page_fg %}--fg: {{ page_fg }};{% endif %}min-height: 100vh;">
-  <main style="max-width:760px;margin:0 auto;padding:2rem 1rem;flex:1;">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <main id="main" style="max-width:760px;margin:0 auto;padding:2rem 1rem;flex:1;">
     <h1>Frequently Asked Questions</h1>
-    <h2>How do I save my code?</h2>
-    <p>Use the Save button in the toolbar, or press Ctrl+S. If you are logged in with a username account, turn on Autosave to push code to the server automatically.</p>
+    <h2>Saving Code</h2>
+    <p>Use the Save button in the toolbar, or press <span translate="no">Ctrl+S</span>. If you are logged in with a username account, turn on Autosave to push code to the server automatically.</p>
     <h2>How do I undo or redo?</h2>
-    <p>Use the Undo and Redo buttons in the editor strip, or Ctrl+Z and Ctrl+Y.</p>
+    <p>Use the Undo and Redo buttons in the editor strip, or <span translate="no">Ctrl+Z</span> and <span translate="no">Ctrl+Y</span>.</p>
     <h2>How do I log in?</h2>
     <p>Click the login button (top right) and create a username and password account, or sign in with the one you already have.</p>
     <h2>How do I keep my files and settings?</h2>
@@ -38,7 +46,7 @@
     <h2>How do I change the font or theme?</h2>
     <p>Open Settings (top right) and pick a font, theme and colours. Changes save as you make them.</p>
     <h2>How does text-to-speech work?</h2>
-    <p>Turn on "Read results aloud" in Settings. The app reads output and errors after you run code.</p>
+    <p>Turn on “Read results aloud” in Settings. The app reads output and errors after you run code.</p>
     <h2>Is my code private?</h2>
     <p>Yes. Code and settings stay on your device. If you create an account, the files and settings you save are stored on the server against that account.</p>
     <p><a href="/">Back to app</a></p>

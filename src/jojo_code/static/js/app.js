@@ -315,7 +315,7 @@
       var streak = document.getElementById('progress-streak');
       if (streak && p.streak) {
         streak.textContent = t('progress.streak') + ': ' + p.streak.current +
-          ' (best ' + p.streak.best + ')';
+          ' (' + t('progress.streak_best', p.streak.best) + ')';
       }
       var optin = document.getElementById('lb-optin');
       if (optin) optin.checked = !!window.CURRENT_USER && p.optin;
@@ -370,7 +370,6 @@
     tabSize: 4,
     indentWithTabs: false,
     lineWrapping: true,
-    autofocus: true,
     value: '# Welcome to Jojo Code!\n# Write Python code and press Run (or Ctrl+Enter).\n\nprint("Hello, world!")\n\nfor i in range(3):\n    print("Counting:", i)\n'
   });
   // Autosave: one toggle in the coding toolbar. On, the code is kept in the
@@ -499,6 +498,8 @@
   function showIndentToast(message, lines) {
     var toast = document.createElement('div');
     toast.className = 'indent-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
     var msg = document.createElement('span');
     msg.textContent = message;
     toast.appendChild(msg);
@@ -506,24 +507,25 @@
       var info = document.createElement('button');
       info.type = 'button';
       info.className = 'btn btn-small indent-toast-info';
-      info.textContent = 'i';
+      info.textContent = t('indent.info_symbol');
+      info.setAttribute('aria-label', t('indent.show_fixed_lines'));
       info.addEventListener('click', function () {
         var dlg = document.createElement('dialog');
         dlg.className = 'indent-info';
         var h = document.createElement('h3');
-        h.textContent = 'Fixed lines';
+        h.textContent = t('indent.fixed_lines_title');
         dlg.appendChild(h);
         var ul = document.createElement('ul');
         for (var i = 0; i < lines.length; i++) {
           var li = document.createElement('li');
-          li.textContent = 'Line ' + lines[i];
+          li.textContent = t('trace.col_line') + ' ' + lines[i];
           ul.appendChild(li);
         }
         dlg.appendChild(ul);
         var close = document.createElement('button');
         close.type = 'button';
         close.className = 'btn btn-small';
-        close.textContent = 'Close';
+        close.textContent = t('account.close');
         close.addEventListener('click', function () { dlg.close(); dlg.remove(); });
         dlg.appendChild(close);
         document.body.appendChild(dlg);
@@ -627,6 +629,9 @@
       showIndentToast(t('indent.no_faults'));
       return;
     }
+    if (!confirm(changed === 1
+      ? t('cleanup.fix_prompt_one', changed)
+      : t('cleanup.fix_prompt_many', changed))) return;
     editor.setValue(out.join('\n'));
     showIndentToast(t('cleanup.done'));
   }
@@ -661,9 +666,8 @@
   var savedSnapshot = editor.getValue();
 
   // Clicking the logo refreshes the page, warning about unsaved code first.
-  var brandLogo = document.querySelector('.brand-logo');
+  var brandLogo = document.querySelector('button.brand-logo');
   if (brandLogo) {
-    brandLogo.style.cursor = 'pointer';
     brandLogo.addEventListener('click', function () {
       if (hasUnsavedChanges && hasUnsavedChanges()) {
         if (!confirm(t('logo.refresh_confirm'))) return;
@@ -1672,7 +1676,7 @@
         document.body.removeChild(ta);
       }
       var original = btn.textContent;
-      btn.textContent = 'Copied';
+      btn.textContent = t('glossary.copied');
       setTimeout(function () { btn.textContent = original; }, 1200);
     });
   }
@@ -1977,6 +1981,7 @@
         remove.className = 'btn btn-small';
         remove.textContent = t('account.file_delete');
         remove.addEventListener('click', function () {
+          if (!confirm(t('account.file_delete_confirm'))) return;
           fetch('/api/user/files/' + encodeURIComponent(file.name), { method: 'DELETE' })
             .then(function (r) { return r.json(); })
             .then(function (answer) {
@@ -2236,7 +2241,7 @@
       list.textContent = '';
       rows.forEach(function (row) {
         var item = document.createElement('li');
-        item.textContent = row.username + ' - ' + row.label + ' - ' + row.xp + ' XP';
+        item.textContent = row.username + ' - ' + row.label + ' - ' + t('leaderboard.xp', row.xp);
         list.appendChild(item);
       });
     }).catch(function () {});
@@ -3839,7 +3844,7 @@
   // ---------- Save / Open files ----------
   function updateLastSaved() {
     var el = document.getElementById('last-saved-time');
-    if (el) el.textContent = t('nav.last_saved', new Date().toLocaleTimeString());
+    if (el) el.textContent = t('nav.last_saved', new Date().toLocaleTimeString(META.locale));
   }
   function saveFile() {
     var content = editor.getValue();
@@ -6378,10 +6383,11 @@
           bar.style.cursor = 'move';
           bar.style.userSelect = 'none';
           var title = document.createElement('span');
-          title.textContent = 'Doom';
+          title.textContent = t('doom.title');
           var controls = document.createElement('div');
           var full = document.createElement('button');
           full.textContent = ' ( ) ';
+          full.setAttribute('aria-label', t('doom.fullscreen'));
           full.style.marginRight = '6px';
           full.addEventListener('click', function () {
             try {
@@ -6406,6 +6412,7 @@
           });
           var x = document.createElement('button');
           x.textContent = '×';
+          x.setAttribute('aria-label', t('doom.close'));
           x.style.fontSize = '18px';
           x.style.lineHeight = '1';
           x.addEventListener('click', function () { overlay.remove(); });
@@ -6414,7 +6421,7 @@
           bar.appendChild(title);
           bar.appendChild(controls);
           var help = document.createElement('div');
-          help.textContent = 'Controls: arrows move, Ctrl fire, Space open doors, Shift run, Alt strafe, 1-7 weapons, Esc menu';
+          help.textContent = t('doom.help');
           help.style.background = '#1a1a1a';
           help.style.color = '#ccc';
           help.style.fontSize = '12px';
@@ -6424,7 +6431,7 @@
           frame.style.flex = '1';
           frame.style.width = '100%';
           frame.style.border = '0';
-          frame.setAttribute('title', 'Doom');
+          frame.setAttribute('title', t('doom.title'));
           frame.setAttribute('allowfullscreen', 'true');
           var grip = document.createElement('div');
           grip.style.position = 'absolute';
@@ -6441,38 +6448,61 @@
           overlay.appendChild(win);
           document.body.appendChild(overlay);
           // Drag
-          var dragging = false, dx = 0, dy = 0;
-          bar.addEventListener('mousedown', function (e) {
-            if (win.dataset.full) return;
-            dragging = true;
-            dx = e.clientX - win.offsetLeft;
-            dy = e.clientY - win.offsetTop;
-            e.preventDefault();
-          });
-          document.addEventListener('mousemove', function (e) {
-            if (!dragging) return;
+          var dragging = false, dx = 0, dy = 0, dragPointerId = null;
+          function onDragMove(e) {
+            if (!dragging || e.pointerId !== dragPointerId) return;
             win.style.left = (e.clientX - dx) + 'px';
             win.style.top = (e.clientY - dy) + 'px';
+          }
+          function endDrag(e) {
+            if (e.pointerId !== dragPointerId) return;
+            dragging = false;
+            dragPointerId = null;
+            document.removeEventListener('pointermove', onDragMove);
+            document.removeEventListener('pointerup', endDrag);
+            document.removeEventListener('pointercancel', endDrag);
+          }
+          bar.addEventListener('pointerdown', function (e) {
+            if (win.dataset.full) return;
+            dragging = true;
+            dragPointerId = e.pointerId;
+            dx = e.clientX - win.offsetLeft;
+            dy = e.clientY - win.offsetTop;
+            document.addEventListener('pointermove', onDragMove);
+            document.addEventListener('pointerup', endDrag);
+            document.addEventListener('pointercancel', endDrag);
+            e.preventDefault();
           });
-          document.addEventListener('mouseup', function () { dragging = false; });
           // Resize
-          var resizing = false, sx = 0, sy = 0, sw = 0, sh = 0;
-          grip.addEventListener('mousedown', function (e) {
+          var resizing = false, sx = 0, sy = 0, sw = 0, sh = 0, resizePointerId = null;
+          function onResizeMove(e) {
+            if (!resizing || e.pointerId !== resizePointerId) return;
+            win.style.width = Math.max(320, sw + (e.clientX - sx)) + 'px';
+            win.style.height = Math.max(240, sh + (e.clientY - sy)) + 'px';
+          }
+          function endResize(e) {
+            if (e.pointerId !== resizePointerId) return;
+            resizing = false;
+            resizePointerId = null;
+            document.removeEventListener('pointermove', onResizeMove);
+            document.removeEventListener('pointerup', endResize);
+            document.removeEventListener('pointercancel', endResize);
+          }
+          grip.addEventListener('pointerdown', function (e) {
             if (win.dataset.full) return;
             resizing = true;
+            resizePointerId = e.pointerId;
             sx = e.clientX;
             sy = e.clientY;
             sw = win.offsetWidth;
             sh = win.offsetHeight;
+            document.addEventListener('pointermove', onResizeMove);
+            document.addEventListener('pointerup', endResize);
+            document.addEventListener('pointercancel', endResize);
+            if (grip.setPointerCapture && e.pointerId !== undefined) grip.setPointerCapture(e.pointerId);
             e.preventDefault();
             e.stopPropagation();
           });
-          document.addEventListener('mousemove', function (e) {
-            if (!resizing) return;
-            win.style.width = Math.max(320, sw + (e.clientX - sx)) + 'px';
-            win.style.height = Math.max(240, sh + (e.clientY - sy)) + 'px';
-          });
-          document.addEventListener('mouseup', function () { resizing = false; });
         }
         if (data.admin) {
           window.location.href = '/admin';
@@ -6845,22 +6875,23 @@
 // Browser-tab typing animation. Cycles through the app title in every
 // supported language, mixes in easter eggs from /static/status.md, and
 // shows a louder message while the tab is in the background.
+//
+// status.md is easter-egg data on purpose: short joke lines, not UI
+// copy, so they stay out of the 13 catalogues the way a fixture
+// file would.
 (function () {
-  var titles = [
-    "Jojo Code reads well",
-    "Jojo Code: \u0906\u0930\u093E\u092E \u0938\u0947",
-    "Jojo Code: confort",
-    "Jojo Code: comodidad",
-    "Jojo Code: l\u00EA bem",
-    "Jojo Code: \u0447\u0438\u0442\u0430\u0435\u0442\u0441\u044F",
-    "Jojo Code: \uC77D\uAE30\uC26C\uC6B4",
-    "Jojo Code: \u8AAD\u307F\u3084\u3059\u3044",
-    "Jojo Code: \u8BFB\u5F97\u987A",
-    "Jojo Code: \u03B5\u03CD\u03BA\u03BF\u03BB\u03B1",
-    "Jojo Code: \u0628\u0631\u0627\u062D\u0629",
-    "Jojo Code: \u0628\u0633\u0647\u0648\u0644\u0629",
-    "Jojo Code: \u0437\u0440\u0443\u0447\u043D\u043E"
-  ];
+  // This IIFE runs after the main one but cannot see its scope, so it
+  // reads the same server-embedded catalogue. tab.title_0..12 holds the
+  // same 13 phrases in every language, ordered so the cycle opens with
+  // the reader's own title; a parse failure shows the key, matching t().
+  var CATALOGUE = {};
+  try {
+    CATALOGUE = JSON.parse(document.getElementById("i18n-data").textContent) || {};
+  } catch (err) {}
+  var titles = [];
+  for (var i = 0; i < 13; i++) {
+    titles.push(CATALOGUE["tab.title_" + i] || "tab.title_" + i);
+  }
   var eggs = [];
   fetch("/static/status.md").then(function (r) { return r.text(); }).then(function (text) {
     eggs = text.split(/\r?\n/).map(function (s) { return s.trim(); })
@@ -6872,7 +6903,7 @@
   var pos = 0;
   var deleting = false;
   var pause = 0;
-  var absentMsg = "Hey! Come back, your code is lonely \u{1F440}";
+  var absentMsg = CATALOGUE["tab.absent"] || "tab.absent";
   var timer = null;
 
   function pickNext() {

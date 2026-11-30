@@ -3,8 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fcfcfc">
   <title>Admin login - Jojo Code</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="preload" as="font" type="font/ttf" crossorigin
+        href="{{ url_for('main.serve_font', filename='AtkinsonHyperlegible-Regular.ttf') }}">
   <style>
     @font-face {
       font-family: 'Atkinson Hyperlegible';
@@ -28,24 +31,28 @@
     .field label { display: block; }
     input { width: 100%; min-height: 44px; padding: var(--space-1) var(--space-2); box-sizing: border-box; }
     .error { color: var(--error-fg, var(--fg)); }
+    h1 { text-wrap: balance; }
+    body { color-scheme: light; }
+    button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   </style>
 </head>
 <body data-theme="light">
-  <div class="box">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <main id="main" class="box">
     <h1>Admin</h1>
-    {% if error %}<p class="error">{{ error }}</p>{% endif %}
     <form method="post" action="/admin">
       <div class="field">
         <label for="username">Username</label>
-        <input id="username" name="username" type="text" autocomplete="username">
+        <input id="username" name="username" type="text" autocomplete="username" spellcheck="false"{% if error %} autofocus aria-invalid="true" aria-describedby="login-error"{% endif %}>
+        {% if error %}<p class="error" id="login-error" role="alert">{{ error }} Check the username and password, then try again.</p>{% endif %}
       </div>
       <div class="field">
         <label for="password">Password</label>
         <input id="password" name="password" type="password" autocomplete="current-password">
       </div>
-      <button class="btn" type="submit">Log in</button>
+      <button class="btn" type="submit">Log In</button>
     </form>
     <p><a href="/">Back to app</a></p>
-  </div>
+  </main>
 </body>
 </html>

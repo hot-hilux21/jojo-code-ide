@@ -419,7 +419,7 @@ DEFAULT_CONFIG = {
     # colours. Subtle by design and theme-derived, so it cannot cost
     # contrast; a reader who finds it distracting can turn it off in
     # Settings.
-    'theme_gradient': True,
+    'theme_gradient': False,
     'tts_enabled': False,
     'tts_engine': 'pyttsx3',
     'tts_voice': '',
@@ -1537,17 +1537,76 @@ def _build_commit() -> str:
 
     Empty when the tree is not a git checkout - the packaged exe carries no
     repo, and an empty title is worse than no title. The hosted site runs
-    from a checkout, so it answers; local runs and tests answer too.
+    from a checkout, so it answers; local runs and tests answer too. Git is
+    optional on the machines that run the app, so the repo files are read
+    directly when the command is missing.
     """
+    def short_hash(value):
+        value = value.strip()
+        if not re.fullmatch(r'[0-9a-fA-F]{7,40}', value):
+            return ''
+        return value[:7].lower()
+
+    def git_dir(root):
+        marker = root / '.git'
+        if marker.is_dir():
+            return marker
+        if marker.is_file():
+            line = marker.read_text(encoding='utf-8').strip()
+            if line.startswith('gitdir:'):
+                path = Path(line.split(':', 1)[1].strip())
+                return path if path.is_absolute() else root / path
+        return None
+
     try:
         result = subprocess.run(
             ['git', 'rev-parse', '--short', 'HEAD'],
             capture_output=True, text=True, timeout=10, check=True,
         )
-        commit = result.stdout.strip()
-        return commit or ''
+        commit = short_hash(result.stdout)
+        if commit:
+            return commit
     except Exception:
-        return ''
+        pass
+
+    for root in (Path(__file__).resolve().parents[2], Path.cwd()):
+        repo = git_dir(root)
+        if not repo:
+            continue
+        try:
+            head = (repo / 'HEAD').read_text(encoding='utf-8').strip()
+        except OSError:
+            continue
+        if head.startswith('ref:'):
+            ref = head[4:].strip()
+            parts = ref.split('/')
+            if (len(parts) < 2 or parts[0] != 'refs' or any(
+                not part or part in ('.', '..') or not re.fullmatch(
+                    r'[A-Za-z0-9._-]+', part)
+                for part in parts
+            )):
+                continue
+            try:
+                commit = short_hash((repo / ref).read_text(encoding='utf-8'))
+                if commit:
+                    return commit
+            except OSError:
+                pass
+            try:
+                packed = (repo / 'packed-refs').read_text(encoding='utf-8')
+            except OSError:
+                continue
+            for line in packed.splitlines():
+                fields = line.split()
+                if len(fields) >= 2 and fields[1] == ref:
+                    commit = short_hash(fields[0])
+                    if commit:
+                        return commit
+        else:
+            commit = short_hash(head)
+            if commit:
+                return commit
+    return ''
 
 
 @main_bp.route('/')
@@ -3082,6 +3141,31 @@ def packages_install_api():
         return jsonify({'success': False, 'error': str(exc)})
 
 
+def _faq_colours(config, theme):
+    """Page colours and browser colour scheme for the server-drawn FAQ.
+
+    The editor gets these from a script at runtime. The FAQ has no script, so
+    the same palette rules are applied here and the result is handed to the
+    template. Colour scheme follows the page, not the theme's name: a custom
+    page can be light on a dark editor and the browser controls must match it.
+    """
+    if theme == 'custom':
+        palette = custom_palette(config)
+        chrome = custom_chrome(palette)
+        page_hex = chrome['bg']
+        page_fg = chrome['fg']
+    else:
+        palette = THEMES.get(theme) or THEMES[DEFAULT_CONFIG['theme']]
+        page_hex = palette.get('page', palette['bg'])
+        page_fg = palette['fg']
+    try:
+        scheme = ('light' if colour.luminance(colour.parse_hex(page_hex)) >= 0.5
+                  else 'dark')
+    except (TypeError, ValueError):
+        scheme = 'dark'
+    return page_hex, page_fg, scheme
+
+
 @main_bp.route('/faq')
 def faq_page():
     """The FAQ page, in the reader's own font and theme.
@@ -3095,20 +3179,14 @@ def faq_page():
     fonts = _all_fonts()
     family = fonts.get(key, {}).get('family') or FONTS['OpenDyslexic']['family']
     theme = config.get('theme', 'dark')
-    page_bg = ''
-    page_fg = ''
-    if theme == 'custom':
-        # The custom theme's colours live in the config, and the app
-        # paints them with script. A static page has to be given them.
-        theme = 'dark'
-        page_bg = config.get('theme_custom_page', '')
-        page_fg = config.get('theme_custom_fg', '')
+    page_bg, page_fg, color_scheme = _faq_colours(config, theme)
     return render_template(
         'faq.html',
         config=config,
         theme=theme,
         page_bg=page_bg,
         page_fg=page_fg,
+        color_scheme=color_scheme,
         font_family=family,
         font_faces=_font_faces(key),
         version=_package_version(),

@@ -127,9 +127,9 @@
 
   <header class="topbar" role="banner">
     <div class="brand">
-      <span class="brand-logo" aria-hidden="true">
+      <button class="brand-logo" type="button" aria-label="{{ t('logo.refresh_label') }}" title="{{ t('logo.refresh_label') }}">
         <img src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="22" height="22">
-      </span>
+      </button>
       <h1 class="brand-name">{{ t('brand.name') }}</h1>
       <span class="version-badge"{% if build_commit %} title="Commit {{ build_commit }}"{% endif %}>v{{ version }}</span>
       {# Credits sit beside the name rather than inside Settings because they
@@ -1318,10 +1318,10 @@
         <h3 class="field-label-static">{{ t('about.credits_title') }}</h3>
         <ul class="about-credits">
           <li>Parents for raising me, granting my laptop and time to cook up projects</li>
-          <li>My brothers for somehow not being nosy or disruptive...</li>
+          <li>My brothers for somehow not being nosy or disruptive…</li>
           <li>AI for letting it happen (Claude, Opencode [Anomaly], Claude and all other tools used here)</li>
-          <p class="field-help">And... finally... the one who inspired me to care for others, understand others, be a real human being...</p>
-          <p class="jojo-credit" id="jojo-credit" tabindex="0" role="img" aria-label="JOJO"><img src="/static/jojo.png" alt="JOJO" class="jojo-img"></p>
+          <p class="field-help">And… finally… the one who inspired me to care for others, understand others, be a real human being…</p>
+          <p class="jojo-credit" id="jojo-credit" tabindex="0" role="img" aria-label="JOJO"><img src="/static/jojo.png" alt="JOJO" class="jojo-img" width="341" height="195"></p>
         </ul>
         <p class="field-help">{{ t('about.credits_note') }}</p>
       </div>
@@ -1353,27 +1353,27 @@
         {% else %}
           <div class="field">
             <label for="feedback-name">{{ t('feedback.name') }}</label>
-            <input id="feedback-name" type="text" style="width:100%">
+            <input id="feedback-name" name="feedback_name" type="text" style="width:100%">
           </div>
           <div class="field">
             <label for="feedback-email">{{ t('feedback.email') }}</label>
-            <input id="feedback-email" type="email" style="width:100%">
+            <input id="feedback-email" type="email" autocomplete="email" style="width:100%">
           </div>
         {% endif %}
         <fieldset class="star-rating" aria-label="{{ t('feedback.rating') }}">
           <legend class="visually-hidden">{{ t('feedback.rating') }}</legend>
-          <input type="radio" name="feedback-rating" value="5" id="fr5"><label for="fr5">{{ '★' }}</label>
-          <input type="radio" name="feedback-rating" value="4" id="fr4"><label for="fr4">{{ '★' }}</label>
-          <input type="radio" name="feedback-rating" value="3" id="fr3"><label for="fr3">{{ '★' }}</label>
-          <input type="radio" name="feedback-rating" value="2" id="fr2"><label for="fr2">{{ '★' }}</label>
-          <input type="radio" name="feedback-rating" value="1" id="fr1" checked><label for="fr1">{{ '★' }}</label>
+          <input type="radio" name="feedback-rating" value="5" id="fr5"><label for="fr5"><span class="visually-hidden">{{ '5' }}</span>{{ '★' }}</label>
+          <input type="radio" name="feedback-rating" value="4" id="fr4"><label for="fr4"><span class="visually-hidden">{{ '4' }}</span>{{ '★' }}</label>
+          <input type="radio" name="feedback-rating" value="3" id="fr3"><label for="fr3"><span class="visually-hidden">{{ '3' }}</span>{{ '★' }}</label>
+          <input type="radio" name="feedback-rating" value="2" id="fr2"><label for="fr2"><span class="visually-hidden">{{ '2' }}</span>{{ '★' }}</label>
+          <input type="radio" name="feedback-rating" value="1" id="fr1" checked><label for="fr1"><span class="visually-hidden">{{ '1' }}</span>{{ '★' }}</label>
         </fieldset>
         <div class="field">
-          <label for="feedback-positive">{{ 'What did you like about the app?' }}</label>
+          <label for="feedback-positive">{{ t('feedback.ask_positive') }}</label>
           <textarea id="feedback-positive" rows="4" style="width:100%"></textarea>
         </div>
         <div class="field">
-          <label for="feedback-negative">{{ 'What would you improve?' }}</label>
+          <label for="feedback-negative">{{ t('feedback.ask_negative') }}</label>
           <textarea id="feedback-negative" rows="4" style="width:100%"></textarea>
         </div>
         <button id="btn-feedback-send" class="btn" type="button">{{ t('output.answer_send') }}</button>
@@ -1437,8 +1437,9 @@
         </dl>
         {% if section.example %}
         <div class="glossary-example">
-          <textarea id="glossary-example-{{ loop.index0 }}" class="glossary-example-code" readonly>{{ section.example }}</textarea>
+          <textarea id="glossary-example-{{ loop.index0 }}" class="glossary-example-code" aria-label="{{ section.title }} {{ t('glossary.title') }}" readonly>{{ section.example }}</textarea>
           <button type="button" class="btn btn-small glossary-copy"
+                  aria-label="{{ t('glossary.copy') }}"
                   data-target="glossary-example-{{ loop.index0 }}">
             {% if config.icon_only %}{{ icon('copy') }}{% else %}{{ t('glossary.copy') }}{% endif %}
           </button>
@@ -1803,7 +1804,7 @@
   <script>window.CURRENT_USER = {{ (current_user or '')|tojson }};</script>
   <div style="position:fixed;top:8px;right:8px;z-index:9998;display:flex;gap:0.4rem;align-items:center;">
     <a href="/faq" class="btn btn-small" style="text-decoration:none;display:inline-flex;align-items:center;gap:0.3rem;">{{ icon('help-circle') }} <span class="btn-label">{{ 'FAQ' }}</span></a>
-    {% if not hosted %}<button id="packages-btn" type="button" class="btn btn-small" style="display:inline-flex;align-items:center;gap:0.3rem;">{{ icon('package') }} <span class="btn-label">{{ 'Packages' }}</span></button>{% endif %}
+    {% if not hosted %}<button id="packages-btn" type="button" class="btn btn-small" style="display:inline-flex;align-items:center;gap:0.3rem;">{{ icon('package') }} <span class="btn-label">{{ t('packages.title') }}</span></button>{% endif %}
     {# The reader's name is the label of the profile button. It is not a
        .btn-label on purpose: hiding button words must never hide who is
        signed in. #}
@@ -1833,11 +1834,11 @@
   </div>
 
   <div id="packages-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;">
-    <div style="background:var(--panel,#1a1a1a);padding:1rem;border-radius:8px;max-width:380px;width:90%;max-height:90vh;overflow:auto;margin:auto;">
+    <div style="background:var(--panel,#1a1a1a);padding:1rem;border-radius:8px;max-width:380px;width:90%;max-height:90vh;overflow:auto;margin:auto;overscroll-behavior:contain;">
       <h2>{{ t('packages.title') }}</h2>
       <div class="field">
         <label for="pkg-name">{{ t('packages.name') }}</label>
-        <input id="pkg-name" type="text" style="width:100%">
+        <input id="pkg-name" type="text" autocomplete="off" style="width:100%">
       </div>
       <button class="btn btn-small" type="button" id="pkg-install">{{ t('packages.install') }}</button>
       <p id="pkg-status" aria-live="polite"></p>
@@ -1849,11 +1850,11 @@
   </div>
 
   <div id="account-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;">
-    <div style="background:var(--panel,#1a1a1a);padding:1rem;border-radius:8px;max-width:360px;width:90%;max-height:90vh;overflow:auto;margin:auto;">
+    <div style="background:var(--panel,#1a1a1a);padding:1rem;border-radius:8px;max-width:360px;width:90%;max-height:90vh;overflow:auto;margin:auto;overscroll-behavior:contain;">
       <h2 id="account-heading">{{ t('account.login') }}</h2>
       <div class="field">
         <label for="acct-username" id="acct-username-label">{{ t('account.username_or_email') }}</label>
-        <input id="acct-username" type="text" style="width:100%">
+        <input id="acct-username" type="text" autocomplete="username" style="width:100%">
         <div id="acct-email-row" hidden>
           <label for="acct-email">{{ t('feedback.email') }}</label>
           <input id="acct-email" type="email" style="width:100%" autocomplete="email">
@@ -1871,19 +1872,19 @@
           </div>
           <button class="btn btn-small" type="button" id="acct-otp-confirm">{{ t('account.confirm_code') }}</button>
         </div>
-        <p class="settings-hint"><a href="#" id="acct-create">{{ t('account.create_account') }}</a></p>
+        <p class="settings-hint"><button type="button" id="acct-create">{{ t('account.create_account') }}</button></p>
       </div>
       <button class="btn btn-small" type="button" id="account-close">{{ t('account.close') }}</button>
-      <p class="settings-hint"><a href="#" id="acct-forgot">{{ t('account.forgot') }}</a></p>
+      <p class="settings-hint"><button type="button" id="acct-forgot">{{ t('account.forgot') }}</button></p>
     </div>
   </div>
 
   <div id="files-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;">
-    <div style="background:var(--panel,#1a1a1a);padding:1rem;border-radius:8px;max-width:380px;width:90%;max-height:90vh;overflow:auto;margin:auto;">
+    <div style="background:var(--panel,#1a1a1a);padding:1rem;border-radius:8px;max-width:380px;width:90%;max-height:90vh;overflow:auto;margin:auto;overscroll-behavior:contain;">
       <h2>{{ t('account.my_files') }}</h2>
       <div class="field">
         <label for="acct-file-name">{{ t('account.file_name') }}</label>
-        <input id="acct-file-name" type="text" style="width:100%">
+        <input id="acct-file-name" type="text" spellcheck="false" style="width:100%">
         <button class="btn btn-small" type="button" id="acct-file-save">{{ t('account.file_save') }}</button>
         <ul id="acct-file-list"></ul>
         <p id="acct-files-empty" class="settings-hint" hidden>{{ t('account.files_empty') }}</p>
@@ -1894,7 +1895,7 @@
   </div>
 
   <div id="profile-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;">
-    <div style="background:var(--panel,#1a1a1a);padding:1rem;border-radius:8px;max-width:380px;width:90%;max-height:90vh;overflow:auto;margin:auto;">
+    <div style="background:var(--panel,#1a1a1a);padding:1rem;border-radius:8px;max-width:380px;width:90%;max-height:90vh;overflow:auto;margin:auto;overscroll-behavior:contain;">
       <h2>{{ t('account.account_settings') }}</h2>
       <div class="field">
         <h3>{{ t('progress.rank') }}</h3>
@@ -1915,7 +1916,7 @@
         <h3>{{ t('account.email_add') }}</h3>
         <p class="field-help">{{ t('account.email_add_help') }}</p>
         <label for="acct-new-email">{{ t('feedback.email') }}</label>
-        <input id="acct-new-email" type="email" style="width:100%" autocomplete="email">
+        <input id="acct-new-email" name="new_email" type="email" style="width:100%" autocomplete="email">
         <button class="btn btn-small" type="button" id="acct-email-send">{{ t('account.send_code') }}</button>
         <label for="acct-email-code">{{ t('account.code') }}</label>
         <input id="acct-email-code" type="text" inputmode="numeric" autocomplete="one-time-code" style="width:100%">
@@ -1929,7 +1930,7 @@
       </div>
       <div class="field">
         <label for="acct-new-username">{{ t('account.username') }}</label>
-        <input id="acct-new-username" type="text" style="width:100%" autocomplete="username">
+        <input id="acct-new-username" name="new_username" type="text" spellcheck="false" style="width:100%" autocomplete="username">
         <button class="btn btn-small" type="button" id="acct-username-save">{{ t('account.autosave_name_save') }}</button>
         <p id="acct-username-status" class="acct-status" aria-live="polite"></p>
       </div>

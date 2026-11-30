@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="color-scheme: light;">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta id="admin-theme-color" name="theme-color" content="#fcfcfc">
   <title>Admin - Jojo Code</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="preload" href="{{ url_for('main.serve_font', filename='OpenDyslexic3-Regular.ttf') }}" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="{{ url_for('main.serve_font', filename='AtkinsonHyperlegible-Regular.ttf') }}" as="font" type="font/ttf" crossorigin>
   <style>
     @font-face {
       font-family: 'Atkinson Hyperlegible';
@@ -30,7 +33,10 @@
       color: var(--fg);
       font-family: var(--font-ui);
       line-height: 1.6;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
+    h1, h2 { text-wrap: balance; }
     .admin-wrap { max-width: 1320px; margin: 0 auto; padding: var(--space-3); }
     .admin-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
     .admin-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }
@@ -38,16 +44,17 @@
     .admin-controls select { min-height: 44px; padding: var(--space-1) var(--space-2); }
     .admin-card { background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: var(--radius-sm); padding: var(--space-3); margin-bottom: var(--space-3); }
     .admin-card h2 { margin-top: 0; font-size: 1.25rem; }
-    .entry { border-top: 1px solid var(--panel-border); padding-top: var(--space-2); margin-top: var(--space-2); }
+    .entry { content-visibility: auto; contain-intrinsic-size: auto 160px; border-top: 1px solid var(--panel-border); padding-top: var(--space-2); margin-top: var(--space-2); }
     .meta { color: var(--muted); font-size: 0.9rem; }
     .stars { color: var(--accent); }
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: var(--space-2); border-bottom: 1px solid var(--panel-border); vertical-align: top; overflow-wrap: anywhere; }
     #accounts-table { width: 100%; font-size: 0.85rem; }
-    #accounts-table th, #accounts-table td { padding: var(--space-1) var(--space-2); white-space: nowrap; }
+    #accounts-table th, #accounts-table td { padding: var(--space-1) var(--space-2); }
     #accounts-table td:nth-child(2) { white-space: normal; min-width: 16rem; }
     caption { text-align: left; padding-bottom: var(--space-2); color: var(--muted); }
     .admin-stats { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+    .admin-stats strong { font-variant-numeric: tabular-nums; }
     .admin-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
     .admin-actions form { margin: 0; }
     .admin-form input { display: block; min-height: 44px; margin-bottom: var(--space-2); max-width: 24rem; }
@@ -57,11 +64,13 @@
     .signup-chart li { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; height: 100%; }
     .signup-bar { display: block; width: 60%; max-width: 48px; background: var(--accent); border-radius: 3px 3px 0 0; }
     .signup-day { font-size: 0.8rem; color: var(--muted); }
+    .signup-empty { flex: 1 0 100%; justify-content: center; height: auto; }
     .signup-count { font-weight: 600; }
   </style>
 </head>
 <body data-theme="light">
-  <div class="admin-wrap">
+  <a class="skip-link" href="#admin-main">Skip to main content</a>
+  <main id="admin-main" class="admin-wrap" tabindex="-1">
     <div class="admin-head">
       <h1>Admin dashboard</h1>
       <div class="admin-controls">
@@ -74,7 +83,7 @@
         </div>
         <div>
           <label for="admin-font">Reading font</label>
-          <select id="admin-font">
+          <select id="admin-font" name="font" autocomplete="off">
             <option value="atkinson">Atkinson Hyperlegible</option>
             <option value="dyslexic">OpenDyslexic</option>
             <option value="system">System</option>
@@ -90,11 +99,12 @@
 
     <div class="admin-card">
       <h2>My password</h2>
-      <form class="admin-form" method="post" action="/admin/password">
+      <form class="admin-form" method="post" action="/admin/password" novalidate>
         <label for="admin-current">Current password</label>
-        <input id="admin-current" name="current" type="password" autocomplete="current-password" required>
+        <input id="admin-current" name="current" type="password" autocomplete="current-password" aria-describedby="password-error" required>
         <label for="admin-new">New password</label>
-        <input id="admin-new" name="new" type="password" autocomplete="new-password" minlength="8" required>
+        <input id="admin-new" name="new" type="password" autocomplete="new-password" aria-describedby="password-error" minlength="8" required>
+        <p class="field-error" id="password-error" aria-live="polite" hidden></p>
         <button class="btn btn-small" type="submit">Change password</button>
       </form>
     </div>
@@ -124,8 +134,8 @@
         <tbody>
           {% for account in accounts %}
             <tr>
-              <td>{{ account.username }}{% if account.admin %} (admin){% endif %}</td>
-              <td>{% if account.email %}{{ account.email }}{% if account.verified %} (verified){% endif %}{% else %}None{% endif %}</td>
+              <td><span translate="no">{{ account.username }}</span>{% if account.admin %} (admin){% endif %}</td>
+              <td>{% if account.email %}<span translate="no">{{ account.email }}</span>{% if account.verified %} (verified){% endif %}{% else %}None{% endif %}</td>
               <td>{{ account.joined or 'Unknown' }}</td>
               <td>{{ account.xp }}</td>
               <td>{{ account.streak }}</td>
@@ -133,14 +143,14 @@
               <td>{{ 'Yes' if account.settings else 'No' }}</td>
               <td>
                 <div class="admin-actions">
-                  <form method="post" action="/admin/accounts/reset-password">
-                    <input type="hidden" name="username" value="{{ account.username }}">
+                  <form method="post" action="/admin/accounts/reset-password" onsubmit="return confirm('Reset this password to jojocode27? The reader will be asked to change it.');">
+                    <input type="hidden" name="username" value="{{ account.username }}" translate="no">
                     <button class="btn btn-small" type="submit">Reset password</button>
                   </form>
                   {% if not account.admin %}
                     <form method="post" action="/admin/accounts/delete" onsubmit="return confirm('Delete this account and all its files?');">
-                      <input type="hidden" name="username" value="{{ account.username }}">
-                      <button class="btn btn-small" type="submit">Delete</button>
+                      <input type="hidden" name="username" value="{{ account.username }}" translate="no">
+                      <button class="btn btn-small" type="submit">Delete <span translate="no">{{ account.username }}</span></button>
                     </form>
                   {% endif %}
                 </div>
@@ -159,9 +169,11 @@
         {% for d in signups %}
           <li>
             <span class="signup-bar" style="height: {{ (d.count * 18 + 2) if d.count else 2 }}px"></span>
-            <span class="signup-day">{{ d.day[5:] }}</span>
+            <time class="signup-day" data-day="{{ d.day }}" datetime="{{ d.day }}">{{ d.day }}</time>
             <span class="signup-count">{{ d.count }}</span>
           </li>
+        {% else %}
+          <li class="signup-empty">No signups yet.</li>
         {% endfor %}
       </ul>
     </div>
@@ -174,7 +186,7 @@
           <thead><tr><th scope="col">Reader</th><th scope="col">XP</th><th scope="col">Streak</th></tr></thead>
           <tbody>
             {% for a in top %}
-              <tr><td>{{ a.username }}</td><td>{{ a.xp }}</td><td>{{ a.streak }}</td></tr>
+              <tr><td><span translate="no">{{ a.username }}</span></td><td>{{ a.xp }}</td><td>{{ a.streak }}</td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -191,7 +203,7 @@
           <thead><tr><th scope="col">Event</th><th scope="col">Count</th></tr></thead>
           <tbody>
             {% for key, value in analytics.items() %}
-              <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+              <tr><td><span translate="no">{{ key }}</span></td><td>{{ value }}</td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -206,9 +218,9 @@
         {% for item in items %}
           <div class="entry">
             <div class="meta">
-              {{ item.name }} |
-              {% if item.email %}{{ item.email }} |{% endif %}
-              {{ item.ts }} |
+              <span translate="no">{{ item.name }}</span> |
+              {% if item.email %}<span translate="no">{{ item.email }}</span> |{% endif %}
+              <span translate="no">{{ item.ts }}</span> |
               <span class="stars">{% for i in range(item.rating or 0) %}★{% endfor %}</span>
             </div>
             {% if item.positive %}<p><strong>Positive:</strong> {{ item.positive }}</p>{% endif %}
@@ -219,7 +231,7 @@
         <p>No feedback yet.</p>
       {% endif %}
     </div>
-  </div>
+  </main>
 
   <script>
     (function () {
@@ -227,12 +239,20 @@
       var light = document.getElementById('admin-light');
       var dark = document.getElementById('admin-dark');
       var font = document.getElementById('admin-font');
+      var themeMeta = document.getElementById('admin-theme-color');
+      var passwordForm = document.querySelector('.admin-form');
+      var currentPassword = document.getElementById('admin-current');
+      var newPassword = document.getElementById('admin-new');
+      var passwordError = document.getElementById('password-error');
+      var themeColors = { light: '#fcfcfc', dark: '#17181c' };
       var stacks = {
         atkinson: '"Atkinson Hyperlegible", "Segoe UI", sans-serif',
         dyslexic: '"OpenDyslexic3", "Atkinson Hyperlegible", sans-serif',
         system: 'system-ui, -apple-system, "Segoe UI", sans-serif'
       };
       function setTheme(name) {
+        document.documentElement.style.colorScheme = name;
+        themeMeta.setAttribute('content', themeColors[name]);
         body.setAttribute('data-theme', name);
         light.setAttribute('aria-pressed', String(name === 'light'));
         dark.setAttribute('aria-pressed', String(name === 'dark'));
@@ -251,6 +271,40 @@
           setFont(savedFont);
         }
       } catch (e) {}
+      function clearPasswordError() {
+        passwordError.textContent = '';
+        passwordError.hidden = true;
+        currentPassword.removeAttribute('aria-invalid');
+        newPassword.removeAttribute('aria-invalid');
+      }
+      passwordForm.addEventListener('submit', function (event) {
+        var field = null;
+        var message = '';
+        if (!currentPassword.value) {
+          field = currentPassword;
+          message = 'Enter your current password.';
+        } else if (!newPassword.value) {
+          field = newPassword;
+          message = 'Enter a new password with at least 8 characters.';
+        } else if (newPassword.value.length < 8) {
+          field = newPassword;
+          message = 'Make the new password at least 8 characters long.';
+        }
+        if (!field) return;
+        event.preventDefault();
+        passwordError.textContent = message;
+        passwordError.hidden = false;
+        field.setAttribute('aria-invalid', 'true');
+        field.focus();
+      });
+      currentPassword.addEventListener('input', clearPasswordError);
+      newPassword.addEventListener('input', clearPasswordError);
+      Array.prototype.forEach.call(document.querySelectorAll('.signup-day[data-day]'), function (el) {
+        var date = new Date(el.getAttribute('data-day') + 'T00:00:00');
+        if (!isNaN(date.getTime())) {
+          el.textContent = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date);
+        }
+      });
       light.addEventListener('click', function () { setTheme('light'); });
       dark.addEventListener('click', function () { setTheme('dark'); });
       font.addEventListener('change', function () { setFont(font.value); });

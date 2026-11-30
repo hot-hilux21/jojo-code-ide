@@ -14,6 +14,7 @@
 }
 
 :root {
+  color-scheme: dark;
   --bg: #0d0d0d;
   --fg: #ffffff;
   --accent: #ffd93d;
@@ -120,6 +121,7 @@ body[data-theme="dark"] {
 
 /* ---------- Theme: Pastel ---------- */
 body[data-theme="pastel"] {
+  color-scheme: light;
   --bg: #fbf6ec;
   --fg: #453f3a;
   /* Warm bronze accent. The foreground is deep brown, not white:
@@ -139,6 +141,7 @@ body[data-theme="pastel"] {
 
 /* ---------- Theme: Light ---------- */
 body[data-theme="light"] {
+  color-scheme: light;
   --bg: #fcfcfc;
   --fg: #2b2b2b;
   --accent: #0057b8;
@@ -155,6 +158,7 @@ body[data-theme="light"] {
 
 /* ---------- Theme: White ---------- */
 body[data-theme="white"] {
+  color-scheme: light;
   --bg: #ffffff;
   --fg: #1a1a1a;
   --accent: #0057b8;
@@ -317,7 +321,6 @@ body {
   word-spacing: var(--word-spacing);
   display: flex;
   flex-direction: column;
-  transition: background 0.2s ease, color 0.2s ease;
 }
 
 /* The gradient is a choice, not a default the reader has to live with.
@@ -360,10 +363,16 @@ body[data-gradient='off'] {
   cursor: pointer;
 }
 
-.account-menu button:hover,
 .account-menu button:focus-visible {
   background: var(--bg);
   color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .account-menu button:hover {
+    background: var(--bg);
+    color: var(--accent);
+  }
 }
 
 /* ---------- Accessibility helpers ---------- */
@@ -419,13 +428,13 @@ body[data-gradient='off'] {
   gap: var(--space-2);
 }
 
-/* The mark is drawn inline in the template as an SVG: it is decoration with no
-   information the words do not carry, so it is aria-hidden. */
+/* The mark is a real button: the pointer and keyboard do the same thing. */
 .brand-logo {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   background: var(--panel-bg);
   color: var(--accent);
   border: 2px solid var(--panel-border);
@@ -435,16 +444,13 @@ body[data-gradient='off'] {
   font-weight: bold;
   line-height: 1;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
-.brand-logo svg {
+.brand-logo img {
   width: 22px;
   height: 22px;
-  fill: currentColor;
-}
-
-.brand-logo::before {
-  content: none;
+  display: block;
 }
 
 .brand-name {
@@ -510,11 +516,12 @@ body[data-gradient='off'] {
   /* The same 44px floor as every button beside it. A select is reached for
      with a thumb too, and the toolbar mixes both kinds of control. */
   min-height: 44px;
-  transition: border-color 0.2s ease;
 }
 
-.tool-select:hover {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .tool-select:hover {
+    border-color: var(--accent);
+  }
 }
 
 .tool-label {
@@ -602,7 +609,7 @@ body[data-icon-only="true"] .btn-label {
 /* The label is a plain span so it carries the text the tests look for and
    the words still wrap as words if the button is ever given a narrow width. */
 .btn-label {
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .btn-shortcut {
@@ -622,22 +629,24 @@ body[data-show-shortcut-label="true"] .btn-shortcut {
   display: inline-block;
 }
 
-.btn:hover {
-  border-color: var(--accent);
-}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    border-color: var(--accent);
+  }
 
-/* The whole icon lights up with the button it sits in, so a reader can see
-   which control they are about to use without having to land exactly on
-   the glyph. */
-.btn:hover .btn-icon svg {
-  color: var(--accent);
-}
+  /* The whole icon lights up with the button it sits in, so a reader can see
+     which control they are about to use without having to land exactly on
+     the glyph. */
+  .btn:hover .btn-icon svg {
+    color: var(--accent);
+  }
 
-/* The primary button is painted in the accent, so an icon that turns the
-   same colour on hover vanishes into the background. On that button the
-   icon follows its text instead. */
-.btn-primary:hover .btn-icon svg {
-  color: var(--accent-fg);
+  /* The primary button is painted in the accent, so an icon that turns the
+     same colour on hover vanishes into the background. On that button the
+     icon follows its text instead. */
+  .btn-primary:hover .btn-icon svg {
+    color: var(--accent-fg);
+  }
 }
 
 .btn:active {
@@ -654,8 +663,7 @@ body[data-show-shortcut-label="true"] .btn-shortcut {
   border-color: var(--accent);
 }
 
-.btn-toggle.active,
-.btn-toggle.active:hover {
+.btn-toggle.active {
   background: var(--accent);
   color: var(--accent-fg);
   border-color: var(--accent);
@@ -687,8 +695,7 @@ body[data-show-shortcut-label="true"] .btn-shortcut {
 /* The armed state of a two-step destructive action. The error tokens are
    the ones the app already uses for "this needs attention", so the button
    says in colour what its label says in words. */
-.btn.is-armed,
-.btn.is-armed:hover {
+.btn.is-armed {
   background: var(--error-bg);
   color: var(--error-fg);
   border-color: var(--error-border);
@@ -712,12 +719,13 @@ body .reset-all {
   border: 2px solid #ffffff;
 }
 
-body .reset-all:hover {
-  background: #333333;
+@media (hover: hover) and (pointer: fine) {
+  body .reset-all:hover {
+    background: #333333;
+  }
 }
 
-body .reset-all.is-armed,
-body .reset-all.is-armed:hover {
+body .reset-all.is-armed {
   background: #2b0a0a;
   color: #ffb3b3;
   border-color: #ff6b6b;
@@ -874,9 +882,11 @@ body .hide-icons {
   cursor: grabbing;
 }
 
-.trace-grip:hover,
-.trace-close:hover {
-  color: var(--fg);
+@media (hover: hover) and (pointer: fine) {
+  .trace-grip:hover,
+  .trace-close:hover {
+    color: var(--fg);
+  }
 }
 
 .trace-grip:focus-visible,
@@ -1001,10 +1011,15 @@ body .hide-icons {
   transition: background var(--motion-fast) var(--ease);
 }
 
-.pane-mini-toggle:hover,
 .pane-mini-toggle:focus-visible,
 .pane-mini-toggle[aria-expanded="true"] {
   background: var(--bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pane-mini-toggle:hover {
+    background: var(--bg);
+  }
 }
 
 .pane-mini-toggle:focus-visible {
@@ -1055,7 +1070,7 @@ body .hide-icons {
 .pane-gutter-label {
   color: var(--fg);
   font-size: 0.75rem;
-  white-space: nowrap;
+  white-space: normal;
   cursor: pointer;
 }
 
@@ -1120,7 +1135,7 @@ body .hide-icons {
 .pane-fade-label {
   color: var(--fg);
   font-size: 0.75rem;
-  white-space: nowrap;
+  white-space: normal;
   cursor: pointer;
 }
 
@@ -1202,8 +1217,10 @@ body[data-focus-drawer="open"] .focus-drawer-close {
   color: var(--fg);
   border: 1px solid var(--panel-border);
 }
-body[data-focus-drawer="open"] .focus-drawer-close:hover,
 body[data-focus-drawer="open"] .focus-drawer-close:focus-visible { color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  body[data-focus-drawer="open"] .focus-drawer-close:hover { color: var(--accent); }
+}
 body[data-focus-drawer="closed"] .pane-fade { display: none; }
 body[data-focus-drawer="closed"] .focus-drawer-tab {
   display: flex;
@@ -1224,8 +1241,10 @@ body[data-focus-drawer="closed"] .focus-drawer-tab {
   cursor: pointer;
   min-height: 44px;
 }
-body[data-focus-drawer="closed"] .focus-drawer-tab:hover,
 body[data-focus-drawer="closed"] .focus-drawer-tab:focus-visible { color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  body[data-focus-drawer="closed"] .focus-drawer-tab:hover { color: var(--accent); }
+}
 @media (max-width: 900px) {
   body[data-focus-drawer="open"] .workspace { padding-left: var(--space-3); }
   body[data-focus-drawer="open"] .pane-fade {
@@ -1269,10 +1288,12 @@ body[data-focus-mode="fade"][data-blur-type="blur"] :not(.CodeMirror):not(.CodeM
    any part of it is hovered - icon, words or empty space - rather than
    leaving the glyph the pointer missed faded. :has does the same for focus
    moving between a button and the words inside it. */
-body[data-focus-mode="fade"] :is(.btn, .tool-group, .pane-mini):has(:hover),
-body[data-focus-mode="fade"] :is(.btn, .tool-group, .pane-mini):has(:hover) * {
-  opacity: 1 !important;
-  filter: none !important;
+@media (hover: hover) and (pointer: fine) {
+  body[data-focus-mode="fade"] :is(.btn, .tool-group, .pane-mini):has(:hover),
+  body[data-focus-mode="fade"] :is(.btn, .tool-group, .pane-mini):has(:hover) * {
+    opacity: 1 !important;
+    filter: none !important;
+  }
 }
 /* The dim rule matches the cluster's parts one by one, since :not names the
    cluster and not everything inside it; the !important is what beats its
@@ -1412,16 +1433,18 @@ body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-gutter-wrapper 
   transition: opacity var(--motion-med) var(--ease);
 }
 
-body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-lines:hover .CodeMirror-line,
-body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-lines:hover .CodeMirror-linebackground,
-body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-lines:hover .CodeMirror-gutter-wrapper {
-  opacity: clamp(0.15, var(--blur-amount, 0.5), 1);
-}
+@media (hover: hover) and (pointer: fine) {
+  body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-lines:hover .CodeMirror-line,
+  body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-lines:hover .CodeMirror-linebackground,
+  body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-lines:hover .CodeMirror-gutter-wrapper {
+    opacity: clamp(0.15, var(--blur-amount, 0.5), 1);
+  }
 
-body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-lines:hover .CodeMirror-line:hover,
-body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-lines:hover .CodeMirror-code > div:hover .CodeMirror-linebackground,
-body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-lines:hover .CodeMirror-code > div:hover .CodeMirror-gutter-wrapper {
-  opacity: 1;
+  body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-lines:hover .CodeMirror-line:hover,
+  body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-lines:hover .CodeMirror-code > div:hover .CodeMirror-linebackground,
+  body[data-focus-mode="lines"][data-blur-type="fade"] .CodeMirror-lines:hover .CodeMirror-code > div:hover .CodeMirror-gutter-wrapper {
+    opacity: 1;
+  }
 }
 
 /* The blur style applies the same pointer test, but softens the other
@@ -1431,15 +1454,17 @@ body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-linebackground,
 body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-gutter-wrapper {
   transition: filter var(--motion-med) var(--ease);
 }
-body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .CodeMirror-line,
-body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .CodeMirror-linebackground,
-body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .CodeMirror-gutter-wrapper {
-  filter: blur(var(--blur-px, 1.25px));
-}
-body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .CodeMirror-line:hover,
-body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .CodeMirror-code > div:hover .CodeMirror-linebackground,
-body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .CodeMirror-code > div:hover .CodeMirror-gutter-wrapper {
-  filter: none;
+@media (hover: hover) and (pointer: fine) {
+  body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .CodeMirror-line,
+  body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .CodeMirror-linebackground,
+  body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .CodeMirror-gutter-wrapper {
+    filter: blur(var(--blur-px, 1.25px));
+  }
+  body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .CodeMirror-line:hover,
+  body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .CodeMirror-code > div:hover .CodeMirror-linebackground,
+  body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .CodeMirror-code > div:hover .CodeMirror-gutter-wrapper {
+    filter: none;
+  }
 }
 
 /* ---------- Output pane ---------- */
@@ -1706,8 +1731,10 @@ body[data-focus-mode="lines"][data-blur-type="blur"] .CodeMirror-lines:hover .Co
   text-underline-offset: 2px;
 }
 
-.footer a:hover {
-  text-decoration-thickness: 2px;
+@media (hover: hover) and (pointer: fine) {
+  .footer a:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 .quit-btn {
@@ -1805,7 +1832,7 @@ body[data-contrast="high"][data-theme="pastel"] {
   margin: 0;
   padding: 0;
   list-style: none;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .settings-nav-list a {
@@ -1815,8 +1842,10 @@ body[data-contrast="high"][data-theme="pastel"] {
   text-underline-offset: 0.15em;
 }
 
-.settings-nav-list a:hover {
-  text-decoration-thickness: 2px;
+@media (hover: hover) and (pointer: fine) {
+  .settings-nav-list a:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 .settings-title {
@@ -2014,8 +2043,10 @@ body[data-contrast="high"][data-theme="pastel"] {
   border-radius: var(--radius-sm);
 }
 
-.field :where(input[type="text"], input[type="search"]):hover {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .field :where(input[type="text"], input[type="search"]):hover {
+    border-color: var(--accent);
+  }
 }
 
 .field :where(input[type="text"], input[type="search"]):focus-visible {
@@ -2024,8 +2055,10 @@ body[data-contrast="high"][data-theme="pastel"] {
   outline-offset: 2px;
 }
 
-.field input[type="password"]:hover {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .field input[type="password"]:hover {
+    border-color: var(--accent);
+  }
 }
 
 .field input[type="password"]:focus-visible {
@@ -2034,8 +2067,10 @@ body[data-contrast="high"][data-theme="pastel"] {
   outline-offset: 2px;
 }
 
-.field :where(input[type="email"], textarea):hover {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .field :where(input[type="email"], textarea):hover {
+    border-color: var(--accent);
+  }
 }
 
 .field :where(input[type="email"], textarea):focus-visible {
@@ -2063,14 +2098,20 @@ body[data-contrast="high"][data-theme="pastel"] {
   padding: 0 0.15em;
   line-height: 1;
 }
-.star-rating input:checked ~ label,
-.star-rating label:hover,
-.star-rating label:hover ~ label {
+.star-rating input:checked ~ label {
   color: #b38e00;
 }
+@media (hover: hover) and (pointer: fine) {
+  .star-rating label:hover,
+  .star-rating label:hover ~ label {
+    color: #b38e00;
+  }
+}
 
-.field select:hover {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .field select:hover {
+    border-color: var(--accent);
+  }
 }
 
 .field select:focus-visible,
@@ -2137,8 +2178,7 @@ body[data-contrast="high"][data-theme="pastel"] {
 /* The same accent fill the toolbar toggles use when they are on, so a state
    that is happening now looks like the one state it is everywhere else
    rather than being invented a second time for these two buttons. */
-.btn.is-recording,
-.btn.is-recording:hover {
+.btn.is-recording {
   background: var(--accent);
   color: var(--accent-fg);
   border-color: var(--accent);
@@ -2161,8 +2201,10 @@ body[data-contrast="high"][data-theme="pastel"] {
   background: var(--bg);
 }
 
-.stepper:hover {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .stepper:hover {
+    border-color: var(--accent);
+  }
 }
 
 /* The focus ring goes on whichever control inside is being used, so a
@@ -2198,8 +2240,10 @@ body[data-contrast="high"][data-theme="pastel"] {
   cursor: pointer;
 }
 
-.stepper-btn:hover:not(:disabled) {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .stepper-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
 }
 
 .stepper-btn:focus-visible {
@@ -2337,8 +2381,10 @@ body[data-contrast="high"][data-theme="pastel"] {
               border-color var(--motion-med) var(--ease);
 }
 
-[role="switch"]:hover {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  [role="switch"]:hover {
+    border-color: var(--accent);
+  }
 }
 
 .switch-track {
@@ -2518,12 +2564,13 @@ body[data-contrast="high"][data-theme="pastel"] {
   color: var(--fg);
   cursor: pointer;
   min-height: 44px;
-  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
-.tool-select:hover,
-.tool-group select:hover {
-  border-color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .tool-select:hover,
+  .tool-group select:hover {
+    border-color: var(--accent);
+  }
 }
 
 .tool-select:focus-visible,
@@ -2955,8 +3002,10 @@ dialog[open] { animation: dialog-arrive var(--motion-med) var(--ease) both; }
 
 /* The row is the target, not just the little radio in it, so a
    missed click still lands on the option the reader aimed at. */
-.setup-choice:hover {
-  border-color: var(--fg);
+@media (hover: hover) and (pointer: fine) {
+  .setup-choice:hover {
+    border-color: var(--fg);
+  }
 }
 
 /* The focus ring is drawn on the row when the radio inside it takes
@@ -3082,8 +3131,10 @@ dialog[open] { animation: dialog-arrive var(--motion-med) var(--ease) both; }
   cursor: pointer;
 }
 
-.hex-grid-cell:hover {
-  border-color: var(--fg);
+@media (hover: hover) and (pointer: fine) {
+  .hex-grid-cell:hover {
+    border-color: var(--fg);
+  }
 }
 
 .hex-grid-cell:has(input:checked) {
@@ -3335,7 +3386,7 @@ dialog[open] { animation: dialog-arrive var(--motion-med) var(--ease) both; }
   list-style: none;
   padding: 0;
   margin: 0;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .glossary-nav-list a {
@@ -3465,9 +3516,13 @@ dialog[open] { animation: dialog-arrive var(--motion-med) var(--ease) both; }
   text-align: center;
   cursor: pointer;
 }
-.drop-zone:hover,
 .drop-zone.is-over {
   border-color: var(--accent, var(--fg));
+}
+@media (hover: hover) and (pointer: fine) {
+  .drop-zone:hover {
+    border-color: var(--accent, var(--fg));
+  }
 }
 .drop-zone:focus-visible {
   outline: 3px solid var(--accent, var(--fg));
@@ -3512,10 +3567,15 @@ input[type="file"]::file-selector-button {
   font: inherit;
   cursor: pointer;
 }
-input[type="file"]::file-selector-button:hover,
 input[type="file"]::file-selector-button:focus-visible {
   color: var(--accent);
   border-color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  input[type="file"]::file-selector-button:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
 }
 input[type="file"]::-webkit-file-upload-button {
   min-height: 44px;
