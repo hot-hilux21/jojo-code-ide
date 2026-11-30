@@ -2310,6 +2310,14 @@ body[data-contrast="high"][data-theme="pastel"] {
   font-family: var(--font-mono);
   letter-spacing: normal;
   min-width: 0;
+  /* The hex field sits between the colour picker and the reset button, so
+     the browser's shrink-to-content left it a few characters wide at the
+     panel's own text size: the reader could not see what they typed. It
+     takes the row's leftover width and sets the text one step above the
+     panel, which is the size the colour fields are read at. */
+  flex: 1 1 auto;
+  width: auto;
+  font-size: 1.15em;
 }
 
 .field-row input[type="color"] {
