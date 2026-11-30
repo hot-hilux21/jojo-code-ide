@@ -2320,6 +2320,38 @@ body[data-contrast="high"][data-theme="pastel"] {
   font-size: 1.15em;
 }
 
+/* The hex field sits behind a # button instead of in the row: pressing it
+   drops a small box under the button with the field in it (app.js builds
+   the anchor and the box). The anchor stays in the row, the box leaves the
+   flow, so the row keeps its picker and its two buttons. No display rule
+   on .hex-pop: the box is closed with the hidden attribute and a display
+   declaration would win over it. */
+.hex-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.hex-toggle {
+  min-width: 44px;
+  font-family: var(--font-mono);
+}
+
+.hex-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 60;
+  padding: var(--space-2);
+  background: var(--panel-bg);
+  border: 2px solid var(--panel-border);
+  border-radius: var(--radius-sm);
+}
+
+.hex-pop .hex-input {
+  display: block;
+  width: 16ch;
+}
+
 .field-row input[type="color"] {
   flex: 0 0 auto;
   width: 56px;

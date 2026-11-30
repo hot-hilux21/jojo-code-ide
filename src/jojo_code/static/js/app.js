@@ -7006,5 +7006,96 @@
     });
   }
 
+  /* The hex field used to sit in the row at all times, seven characters
+     wide at the panel's own text size, and the reader could not see what
+     they typed. It now hides behind a # button: pressing the button drops
+     a box under it with the field inside, the shape the annotation box
+     has. The input keeps its id and its label, so every reader of
+     theme-custom-*, setup-theme-custom-*, glass-tint-hex and
+     highlight-color-hex still finds it, open or not, and with JavaScript
+     off nothing changes: the field is only moved once this runs. */
+  (function () {
+    var hexInputs = document.querySelectorAll(".hex-input");
+    Array.prototype.forEach.call(hexInputs, function (input) {
+      if (input.closest(".hex-pop")) return;
+      var label = input.id
+        ? document.querySelector('label[for="' + input.id + '"]')
+        : null;
+      var name = input.getAttribute("aria-label") ||
+        (label ? label.textContent.trim() : "") ||
+        "hex";
+      var anchor = document.createElement("span");
+      anchor.className = "hex-anchor";
+      var toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "btn btn-small hex-toggle";
+      toggle.textContent = "#";
+      // The visible text is "#", so it has to sit inside the accessible
+      // name too (Label in Name); the field's own label after it keeps the
+      // ten buttons from all reading as a bare "hash button".
+      toggle.setAttribute("aria-label", name + " #");
+      toggle.setAttribute("aria-expanded", "false");
+      if (input.id) toggle.setAttribute("aria-controls", input.id);
+      var pop = document.createElement("div");
+      pop.className = "hex-pop";
+      pop.hidden = true;
+      input.parentNode.insertBefore(anchor, input);
+      anchor.appendChild(toggle);
+      anchor.appendChild(pop);
+      pop.appendChild(input);
+
+      function open() {
+        pop.hidden = false;
+        toggle.setAttribute("aria-expanded", "true");
+      }
+      function close(refocus) {
+        pop.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+        if (refocus) toggle.focus();
+      }
+
+      toggle.addEventListener("click", function () {
+        if (pop.hidden) {
+          open();
+          input.focus();
+        } else {
+          close(false);
+        }
+      });
+      // The label above the row still points at the field, and a label
+      // click on a hidden field goes nowhere: it opens the box instead.
+      if (label) {
+        label.addEventListener("click", function (event) {
+          event.preventDefault();
+          open();
+          input.focus();
+        });
+      }
+      input.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          event.stopPropagation();
+          close(true);
+        }
+      });
+      document.addEventListener("focusin", function (event) {
+        if (!pop.hidden && !pop.contains(event.target) && event.target !== toggle) {
+          close(false);
+        }
+      });
+      document.addEventListener("mousedown", function (event) {
+        if (!pop.hidden && !pop.contains(event.target) && event.target !== toggle) {
+          close(false);
+        }
+      });
+      /* Code that sends the reader to the field (the highlight picker
+         does) must open the box first: a focus inside a hidden box goes
+         nowhere. */
+      input.focus = function () {
+        open();
+        HTMLElement.prototype.focus.call(input);
+      };
+    });
+  })();
+
   tick();
 })();
