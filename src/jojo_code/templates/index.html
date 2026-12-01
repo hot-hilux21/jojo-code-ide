@@ -711,7 +711,13 @@
 
           <div class="field">
             <label for="theme-select">{{ t('colours.theme') }}</label>
-            <select id="theme-select"></select>
+            <select id="theme-select">
+              {% for key in quick_themes %}
+              <option value="{{ key }}" {% if config.theme == key %}selected{% endif %}>
+                {{ t('theme.' ~ key) }}
+              </option>
+              {% endfor %}
+            </select>
           </div>
 
           <div class="field">

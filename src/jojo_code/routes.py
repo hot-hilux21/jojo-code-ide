@@ -251,9 +251,12 @@ def setup_steps_for(config):
 # six hues in a muted and a strong form. Picking a value that is not in the
 # grid is still possible through the field beside it.
 THEME_SWATCHES = (
-    '#000000', '#2b2b2b', '#555555', '#8a8a8a', '#c9c9c9', '#ffffff',
-    '#8f2f1a', '#ff9a9a', '#8a5a12', '#ffd29a', '#7a5c00', '#ffe98a',
-    '#1b6b2f', '#93e6a8', '#1f4f8a', '#93d4ff', '#3a2f8f', '#ffb3d9',
+    '#000000', '#1b6b2f', '#3a2f8f', '#555555', '#7a5c00', '#8a8a8a',
+    '#8f2f1a', '#93e6a8', '#aqua', '#c9c9c9', '#d69e00', '#e8e8e8',
+    '#ff9a9a', '#ffb3d9', '#ffd29a', '#ffd700', '#ffd93d', '#ffffff',
+    '#8a5a12', '#93d4ff', '#93e6a8', '#00ffff', '#f0e68c', '#f5f5f5',
+    '#ffd700', '#800000', '#808080', '#008000', '#800080', '#808000',
+    '#000080', '#c0c0c0', '#ffffff', '#ff0000',
 )
 
 # The two key presses a reader can change: what starts the program, and what
