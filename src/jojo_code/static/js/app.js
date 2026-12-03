@@ -269,6 +269,8 @@
   var btnSetupAgain = document.getElementById('btn-setup-again');
   var btnResetConfig = document.getElementById('btn-reset-config');
   var btnResetAll = document.getElementById('btn-reset-all');
+  var resetConfigTimer = null;
+  var resetConfigArmed = false;
   var btnExportConfig = document.getElementById('btn-export-config');
   var btnImportConfig = document.getElementById('btn-import-config');
   var configFileInput = document.getElementById('config-file-input');
@@ -2886,6 +2888,7 @@
         })
         .then(function (result) {
           if (result.ok) {
+            localStorage.setItem('reset-setup-message', 'Run setup again to apply new colours');
             window.location.reload();
             return;
           }
@@ -7171,6 +7174,41 @@
         HTMLElement.prototype.focus.call(input);
       };
     });
+  })();
+
+  // Show transient "run setup again" message if settings were just reset
+  (function () {
+    const msg = localStorage.getItem('reset-setup-message');
+    if (msg) {
+      const banner = document.createElement('div');
+      banner.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        right: 20px;
+        background: var(--panel-bg);
+        border: 2px solid var(--panel-border);
+        border-radius: var(--radius-md);
+        padding: var(--space-2);
+        color: var(--on-panel-bg);
+        z-index: 100;
+        max-width: 90%;
+        font-size: 0.95rem;
+        box-shadow: var(--shadow-sm);
+      `;
+      banner.innerHTML = `
+        <strong>${t('settings.reset_applied')}</strong>
+        <span style="margin-left: 1rem; cursor: pointer; font-size: 1.2rem;">&times;</span>
+        <span style="margin-left: 1rem; opacity: 0.8;">${msg}</span>
+      `;
+      banner.querySelector('span:first-child').addEventListener('click', function () {
+        banner.parentNode.removeChild(banner);
+      });
+      // Auto-remove after 5 seconds
+      setTimeout(() => banner.parentNode.removeChild(banner), 5000);
+      document.body.appendChild(banner);
+      localStorage.removeItem('reset-setup-message');
+    }
   })();
 
   tick();
