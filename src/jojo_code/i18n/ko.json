@@ -298,6 +298,7 @@
   "settings.close_label": "설정 닫기",
   "settings.not_saved": "지금만 바뀝니다. 앱이 다시 연결될 때까지 기억되지 않습니다.",
   "settings.reset_config": "모든 설정 초기화",
+  "settings.reset_applied": "설정이 재설정되었습니다.",
   "settings.reset_confirm": "초기화하려면 한 번 더 누르세요",
   "settings.reset_help": "모든 설정을 기본값으로 되돌립니다. 코드는 그대로 둡니다.",
   "settings.save_failed": "그 설정을 저장하지 못했습니다.",

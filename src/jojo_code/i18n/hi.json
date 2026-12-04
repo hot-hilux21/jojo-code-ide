@@ -298,6 +298,7 @@
   "settings.close_label": "सेटिंग्स बंद करें",
   "settings.not_saved": "अभी के लिए बदला गया। जब तक ऐप फिर ऑनलाइन नहीं होगा, यह याद नहीं रखा जाएगा।",
   "settings.reset_config": "सभी सेटिंग्स रीसेट करें",
+  "settings.reset_applied": "सेटिंग्स रीसेट हो गईं।",
   "settings.reset_confirm": "रीसेट करने के लिए फिर से क्लिक करें",
   "settings.reset_help": "हर सेटिंग को डिफ़ॉल्ट पर वापस रखता है। आपका कोड नहीं बदलता।",
   "settings.save_failed": "वह सेटिंग सहेजी नहीं जा सकी।",

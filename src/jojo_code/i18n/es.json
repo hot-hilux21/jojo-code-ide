@@ -298,6 +298,7 @@
   "settings.close_label": "Cerrar los ajustes",
   "settings.not_saved": "Cambiado por ahora. No se recordará hasta que la aplicación vuelva a estar en línea.",
   "settings.reset_config": "Restablecer todos los ajustes",
+  "settings.reset_applied": "Ajustes restablecidos.",
   "settings.reset_confirm": "Haz clic de nuevo para restablecer",
   "settings.reset_help": "Vuelve a poner todos los ajustes por defecto. Tu código no se toca.",
   "settings.save_failed": "No se pudo guardar ese ajuste.",

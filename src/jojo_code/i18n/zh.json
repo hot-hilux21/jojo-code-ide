@@ -298,6 +298,7 @@
   "settings.close_label": "关闭设置",
   "settings.not_saved": "暂时改了。要等应用重新连上才会记住。",
   "settings.reset_config": "重置所有设置",
+  "settings.reset_applied": "设置已重置。",
   "settings.reset_confirm": "再点一次就重置",
   "settings.reset_help": "把所有设置恢复成默认值。你的代码不会被改动。",
   "settings.save_failed": "这项设置没能保存。",

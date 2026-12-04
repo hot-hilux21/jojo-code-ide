@@ -298,6 +298,7 @@
   "settings.close_label": "Close settings",
   "settings.not_saved": "Changed for now. It will not be remembered until the app is back online.",
   "settings.reset_config": "Reset all settings",
+  "settings.reset_applied": "Settings reset.",
   "settings.reset_confirm": "Click again to reset",
   "settings.reset_help": "Puts every setting back to the default. Your code is left alone.",
   "settings.save_failed": "That setting could not be saved.",

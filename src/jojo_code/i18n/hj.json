@@ -298,6 +298,7 @@
   "settings.close_label": "إغلاق الإعدادات",
   "settings.not_saved": "تم التغيير مؤقتاً. ما سيتم حفظه حتى يعود التطبيق إلى الاتصال.",
   "settings.reset_config": "إعادة ضبط كل الإعدادات",
+  "settings.reset_applied": "الاعدادات اتعادت",
   "settings.reset_confirm": "انقر مرة أخرى لإعادة الضبط",
   "settings.reset_help": "يعيد كل إعداد إلى الوضع الافتراضي. لا يمسّ رمزك.",
   "settings.save_failed": "ما تمكن حفظ هذا الإعداد.",

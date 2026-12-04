@@ -298,6 +298,7 @@
   "settings.close_label": "設定を閉じる",
   "settings.not_saved": "今だけ変更されました。アプリが再びオンラインになるまで記憶されません。",
   "settings.reset_config": "すべての設定をリセット",
+  "settings.reset_applied": "設定がリセットされました。",
   "settings.reset_confirm": "もう一度クリックでリセット",
   "settings.reset_help": "すべての設定を初期値に戻します。コードはそのままです。",
   "settings.save_failed": "その設定を保存できませんでした。",
