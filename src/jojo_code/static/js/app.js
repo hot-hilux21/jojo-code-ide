@@ -5084,10 +5084,12 @@
     saveConfig({ blur_intensity: parseFloat(blurIntensity.value) });
   });
 
-  // Set the theme select value from config on page load,
-  // so the custom builder appears immediately for readers
-  // who already chose "Custom".
-  themeSelect.value = config.theme || 'high-contrast';
+  // Set the theme select value from the server-rendered <body data-theme>.
+  // There is no JS variable named `config` in this file. Reading one here
+  // throws a ReferenceError and stops the rest of this script, which is why
+  // the Settings, Shell and Dictionary buttons stopped working.
+  var initialTheme = body.getAttribute('data-theme') || 'high-contrast';
+  themeSelect.value = initialTheme;
   applyTheme(themeSelect.value);
   body.setAttribute('data-theme', themeSelect.value);
   syncThemeBuilder();
