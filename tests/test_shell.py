@@ -461,6 +461,42 @@ class ShellRouteTests(unittest.TestCase):
             self.client.post("/api/shell/stop", json={"session": sid}).get_json()["success"]
         )
 
+    def test_the_window_eggs_reach_the_page(self):
+        # shell.py answers these before the child sees them, but the route
+        # builds its own response and lists the keys it passes on. The three
+        # window eggs were missing from that list, so "browser" came back as
+        # an ordinary empty command and the page opened nothing.
+        sid = self.start()
+
+        reply = self.client.post(
+            "/api/shell/exec", json={"session": sid, "code": "browser"}
+        ).get_json()
+        self.assertTrue(reply["browser_egg"])
+        self.assertEqual(reply["egg_arg"], "")
+        self.assertEqual(reply["output"], "")
+
+        reply = self.client.post(
+            "/api/shell/exec",
+            json={"session": sid, "code": "youtube https://youtu.be/dQw4w9WgXcQ"},
+        ).get_json()
+        self.assertTrue(reply["youtube_egg"])
+        self.assertEqual(reply["egg_arg"], "https://youtu.be/dQw4w9WgXcQ")
+
+        reply = self.client.post(
+            "/api/shell/exec",
+            json={"session": sid, "code": "tiktok 7169245863444632874"},
+        ).get_json()
+        self.assertTrue(reply["tiktok_egg"])
+        self.assertEqual(reply["egg_arg"], "7169245863444632874")
+
+        # Ordinary Python still comes back with none of them set.
+        reply = self.client.post(
+            "/api/shell/exec", json={"session": sid, "code": "print('hi')"}
+        ).get_json()
+        self.assertFalse(reply["browser_egg"])
+        self.assertFalse(reply["youtube_egg"])
+        self.assertFalse(reply["tiktok_egg"])
+
     def test_a_command_in_a_session_that_is_gone_says_so(self):
         # The reader's own process may have been evicted, or the page may have
         # been closed for a while. This is a sentence, not a stack trace.

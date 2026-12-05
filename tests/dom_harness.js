@@ -1200,7 +1200,7 @@ function makePage(locale, shared, bodyAttrs) {
     },
     fetch: fetchStub,
     setTimeout, clearTimeout, setInterval, clearInterval,
-    Promise, JSON, Math, Date, Number, String, Object, Array,
+    Promise, JSON, Math, Date, Number, String, Object, Array, URL,
     parseInt, parseFloat, isNaN,
     CodeMirror,
     // A stand-in for the browser's Audio. play() records the file so the
@@ -1379,6 +1379,25 @@ function fetchStub(url, options) {
         ok: true,
         json: () => Promise.resolve({
           success: true, output: '', error: 'NameError: name \'boom\' is not defined',
+        }),
+      });
+    }
+    // The three window eggs. shell.py answers them before the child ever
+    // sees them, and what the page does with them depends entirely on these
+    // flags arriving: the route builds its own response and lists the keys
+    // it passes on, so a flag dropped there is a command that silently
+    // does nothing.
+    const eggFlag = { browser: 'browser_egg', youtube: 'youtube_egg', tiktok: 'tiktok_egg' };
+    const eggWord = String(sent.code || '').trim().split(/\s+/)[0];
+    if (eggFlag[eggWord]) {
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({
+          success: true, output: '', error: '',
+          egg_arg: String(sent.code || '').trim().slice(eggWord.length).trim(),
+          browser_egg: eggWord === 'browser',
+          youtube_egg: eggWord === 'youtube',
+          tiktok_egg: eggWord === 'tiktok',
         }),
       });
     }
@@ -2061,6 +2080,51 @@ function runResetBannerCheck() {
   } else {
     console.log('     the reset note appears after the page reloads');
   }
+  runShellEggCheck();
+}
+
+// What the page does with an egg flag: open a window with the player in
+// it. shell.py's side is covered by tests/test_shell.py, and the route
+// passing the flags on by ShellEggRouteTests - this is the third link,
+// and the one that was never exercised at all when the feature shipped
+// dead.
+function runShellEggCheck() {
+  // Two commands, two windows. The browser one needs URL, which a real
+  // page has and a vm context does not unless it is put here.
+  runOneEgg('browser example.com', 'example.com',
+            'a browser command opens a window on the site');
+  runOneEgg('youtube dQw4w9WgXcQ', 'youtube.com/embed/',
+            'a youtube command opens a window with the player in it');
+}
+
+function runOneEgg(code, needle, okLine) {
+  const page = makePage('en');
+  vm.runInContext(source, page.context, { filename: 'app.js' });
+
+  const input = page.found.get('shell-input');
+  input.value = code;
+  fireOn(page, 'shell-form', 'submit');
+
+  setTimeout(() => {
+    const win = page.doc.body.children.find(
+      (el) => el.__attributes && el.__attributes.role === 'dialog');
+    if (!win) {
+      failed = true;
+      console.log(`FAIL "${code}" never opened a window`);
+      return;
+    }
+    const parts = [];
+    const walk = (el) => (el.children || []).forEach((c) => { parts.push(c); walk(c); });
+    walk(win);
+    const framed = parts.find(
+      (c) => typeof c.src === 'string' && c.src.indexOf(needle) !== -1);
+    if (!framed) {
+      failed = true;
+      console.log(`FAIL the window for "${code}" opened with nothing for ${needle} in it`);
+    } else {
+      console.log('     ' + okLine);
+    }
+  }, 20);
 }
 
 // Reset every setting. The first click arms the button, the second does

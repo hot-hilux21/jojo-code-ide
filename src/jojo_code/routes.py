@@ -2304,6 +2304,15 @@ def shell_exec():
         'ay_stop': bool(result.get('ay_stop')),
         'mission_passed': bool(result.get('mission_passed')),
         'victory_royale': bool(result.get('victory_royale')),
+        # The three window eggs. shell.py answers them before the child
+        # process ever sees them, and this response lists the keys it passes
+        # on rather than forwarding the whole dict - so leaving these out
+        # made typing "browser" look like an ordinary empty command and the
+        # page never opened anything.
+        'browser_egg': bool(result.get('browser_egg')),
+        'youtube_egg': bool(result.get('youtube_egg')),
+        'tiktok_egg': bool(result.get('tiktok_egg')),
+        'egg_arg': result.get('egg_arg', ''),
     })
 
 @main_bp.route('/api/shell/reset', methods=['POST'])
