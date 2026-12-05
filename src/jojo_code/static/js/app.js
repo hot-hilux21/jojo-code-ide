@@ -6692,6 +6692,17 @@
     note.style.color = 'var(--muted)';
     note.style.fontSize = '0.9rem';
 
+    // Shown only when a site refuses to be framed. An empty box and a
+    // sentence is a dead end; the same address in a real tab is one click,
+    // and it is the only way to reach a site that will not be embedded -
+    // YouTube's home page, for one.
+    var openTab = document.createElement('button');
+    openTab.type = 'button';
+    openTab.className = 'btn btn-small';
+    openTab.textContent = t('media.open_tab');
+    openTab.hidden = true;
+    openTab.style.margin = '0 10px';
+
     var frame = document.createElement('iframe');
     frame.title = title;
     frame.style.flex = '1';
@@ -6726,6 +6737,7 @@
     bar.appendChild(close);
     win.appendChild(bar);
     win.appendChild(note);
+    win.appendChild(openTab);
     win.appendChild(frame);
     win.appendChild(grip);
     overlay.appendChild(win);
@@ -6783,12 +6795,33 @@
       return target.href;
     }
 
+    // The address as a real page, when there is one. A phrase with no dot
+    // in it is a search, and that already has somewhere to go.
+    function asPage(raw) {
+      var value = (raw || '').trim();
+      if (!value || value.indexOf('.') === -1) return null;
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(value)) value = 'https://' + value;
+      try {
+        var target = new URL(value);
+        if (target.protocol === 'http:' || target.protocol === 'https:') return target.href;
+      } catch (e) { /* not a URL: it is a search */ }
+      return null;
+    }
+
     function navigate() {
       var src = resolve(address.value);
       if (!src) {
         note.textContent = t('media.blocked');
+        var elsewhere = asPage(address.value);
+        openTab.hidden = !elsewhere;
+        if (elsewhere) {
+          openTab.onclick = function () {
+            window.open(elsewhere, '_blank', 'noopener');
+          };
+        }
         return;
       }
+      openTab.hidden = true;
       note.textContent = t('browser.private');
       // A player needs its own origin for cookies and storage; a page
       // loaded in browser mode must not get one. Which applies follows
