@@ -6908,10 +6908,12 @@
       address.value = initial;
       navigate();
     } else if (kind === 'browser') {
-      // A window that opens on nothing is a blank box. Bing is already
-      // where a search phrase goes, so it is what an empty browser opens
-      // on: type in the address bar or search straight away.
-      address.value = 'https://www.bing.com';
+      // Bing's home page answers X-Frame-Options: sameorigin, so
+      // bing.com itself renders as a blank box - that is what "broke"
+      // each time it was tried. Its search pages send no such header,
+      // and the box on them searches in place, so an empty browser
+      // opens on a Bing search instead: the engine, ready to type into.
+      address.value = 'https://www.bing.com/search?q=jojo+code';
       navigate();
     }
     address.focus();
