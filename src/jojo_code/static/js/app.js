@@ -6376,11 +6376,13 @@
     if (dividerShell) dividerShell.hidden = true;
     if (btnShell) btnShell.setAttribute('aria-expanded', 'false');
     // Closing hands the process back rather than leaving it running for
-    // nobody. The id is forgotten, so reopening starts a clean shell.
+    // nobody. The id is forgotten, so reopening starts a clean shell. The
+    // stop has to go out before the id is forgotten: shellPost reads the
+    // variable, so clearing it first sent "session: null" and the server
+    // kept the process for nobody.
     if (shellSession) {
-      var closing = shellSession;
-      shellSession = null;
       shellPost('/api/shell/stop', '').catch(function () {});
+      shellSession = null;
     }
     if (btnShell) btnShell.focus();
   }

@@ -10,9 +10,16 @@ set -a
 set +a
 
 cd "$(dirname "$0")"
+# One worker process, with threads. The Python shell keeps its sessions in
+# a dict inside this process, so a second worker has its own empty dict and
+# every other request misses: the first command after opening the shell came
+# back with "The Python shell is not open", the second worked. Threads keep
+# the site answering while a command runs instead of a second registry.
 exec ./venv/bin/gunicorn \
   --bind "0.0.0.0:${PORT:-3000}" \
-  --workers 2 \
+  --workers 1 \
+  --worker-class gthread \
+  --threads 4 \
   --timeout 120 \
   --access-logfile - \
   wsgi:app
