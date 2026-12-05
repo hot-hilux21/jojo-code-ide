@@ -2091,6 +2091,8 @@ function runResetBannerCheck() {
 function runShellEggCheck() {
   // Three commands, three windows. The browser one needs URL, which a real
   // page has and a vm context does not unless it is put here.
+  runOneEgg('browser', 'bing.com',
+            'an empty browser window opens straight onto the search engine');
   runOneEgg('browser example.com', 'example.com',
             'a browser command opens a window on the site');
   runOneEgg('browser python tutorial', 'bing.com/search?q=',

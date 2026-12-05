@@ -6904,8 +6904,16 @@
     });
     document.addEventListener('keydown', onKey);
 
-    if (initial) address.value = initial;
-    if (initial) navigate();
+    if (initial) {
+      address.value = initial;
+      navigate();
+    } else if (kind === 'browser') {
+      // A window that opens on nothing is a blank box. Bing is already
+      // where a search phrase goes, so it is what an empty browser opens
+      // on: type in the address bar or search straight away.
+      address.value = 'https://www.bing.com';
+      navigate();
+    }
     address.focus();
   }
 
