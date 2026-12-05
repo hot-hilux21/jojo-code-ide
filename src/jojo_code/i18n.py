@@ -44,6 +44,13 @@ LANGUAGES: dict[str, tuple[str, str, str]] = {
     "ja": ("日本語", "Japanese", "ltr"),
     "zh": ("中文", "Chinese", "ltr"),
     "el": ("Ελληνικά", "Greek", "ltr"),
+    "id": ("Bahasa Indonesia", "Indonesian", "ltr"),
+    "ur": ("اردو", "Urdu", "rtl"),
+    "pa": ("ਪੰਜਾਬੀ", "Punjabi", "ltr"),
+    # Hausa is written in Latin script by default, so the endonym is the
+    # same word in the same alphabet rather than a different script.
+    "ha": ("Hausa", "Hausa", "ltr"),
+    "sw": ("Kiswahili", "Swahili", "ltr"),
 }
 
 # Sentences that legitimately stay in English regardless of locale, so
