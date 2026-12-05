@@ -2093,6 +2093,8 @@ function runShellEggCheck() {
   // page has and a vm context does not unless it is put here.
   runOneEgg('browser example.com', 'example.com',
             'a browser command opens a window on the site');
+  runOneEgg('browser python tutorial', 'bing.com/search?q=',
+            'a search goes to an engine that allows framing');
   runOneEgg('browser https://www.youtube.com/watch?v=dQw4w9WgXcQ',
             'youtube.com/embed/dQw4w9WgXcQ',
             'a youtube link in the browser window goes to the player, not the site');

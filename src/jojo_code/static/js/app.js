@@ -6639,6 +6639,11 @@
     win.style.height = '600px';
     win.style.maxWidth = '100vw';
     win.style.maxHeight = '100vh';
+    // The browser's own corner handle. The hand-rolled pointer-capture
+    // version that was here needed a 16px target and never felt like it
+    // worked; this is the platform feature, and it comes with the cursor
+    // and the keyboard behaviour a reader already knows.
+    win.style.resize = 'both';
     win.style.display = 'flex';
     win.style.flexDirection = 'column';
     win.style.overflow = 'hidden';
@@ -6678,13 +6683,16 @@
     full.type = 'button';
     full.className = 'btn btn-small';
     full.textContent = '( )';
-    full.setAttribute('aria-label', t('doom.fullscreen'));
+    // Doom's own labels say "Make Doom full screen" and "Close Doom".
+    // This window is not Doom, so it takes the generic ones - a screen
+    // reader announcing Doom in a browser window is simply wrong.
+    full.setAttribute('aria-label', t('media.fullscreen'));
 
     var close = document.createElement('button');
     close.type = 'button';
     close.className = 'btn btn-small';
     close.textContent = '\u00d7';
-    close.setAttribute('aria-label', t('doom.close'));
+    close.setAttribute('aria-label', t('settings.close'));
 
     var note = document.createElement('p');
     note.textContent = t('browser.private');
@@ -6721,15 +6729,6 @@
       frame.setAttribute('allowfullscreen', 'true');
     }
 
-    var grip = document.createElement('div');
-    grip.style.position = 'absolute';
-    grip.style.right = '0';
-    grip.style.bottom = '0';
-    grip.style.width = '16px';
-    grip.style.height = '16px';
-    grip.style.cursor = 'nwse-resize';
-    grip.style.background = 'rgba(255, 255, 255, 0.25)';
-
     bar.appendChild(name);
     bar.appendChild(address);
     bar.appendChild(go);
@@ -6739,7 +6738,6 @@
     win.appendChild(note);
     win.appendChild(openTab);
     win.appendChild(frame);
-    win.appendChild(grip);
     overlay.appendChild(win);
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
@@ -6789,7 +6787,11 @@
         target = null;
       }
       if (!target || (target.protocol !== 'http:' && target.protocol !== 'https:')) {
-        return 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(value);
+        // Bing, of the engines checked against their own headers, is one
+        // that still allows being framed. DuckDuckGo, Ecosia, Startpage,
+        // Qwant and Mojeek all answer X-Frame-Options or frame-ancestors
+        // and render nothing at all.
+        return 'https://www.bing.com/search?q=' + encodeURIComponent(value);
       }
       if (target.origin === window.location.origin) return null;
       return target.href;
@@ -6870,36 +6872,6 @@
       document.addEventListener('pointerup', endDrag);
       document.addEventListener('pointercancel', endDrag);
       e.preventDefault();
-    });
-
-    var resizing = false, resizeId = null, sx = 0, sy = 0, sw = 0, sh = 0;
-    function onResizeMove(e) {
-      if (!resizing || e.pointerId !== resizeId) return;
-      win.style.width = Math.max(320, sw + (e.clientX - sx)) + 'px';
-      win.style.height = Math.max(240, sh + (e.clientY - sy)) + 'px';
-    }
-    function endResize(e) {
-      if (e.pointerId !== resizeId) return;
-      resizing = false;
-      resizeId = null;
-      document.removeEventListener('pointermove', onResizeMove);
-      document.removeEventListener('pointerup', endResize);
-      document.removeEventListener('pointercancel', endResize);
-    }
-    grip.addEventListener('pointerdown', function (e) {
-      if (document.fullscreenElement) return;
-      resizing = true;
-      resizeId = e.pointerId;
-      sx = e.clientX;
-      sy = e.clientY;
-      sw = win.offsetWidth;
-      sh = win.offsetHeight;
-      document.addEventListener('pointermove', onResizeMove);
-      document.addEventListener('pointerup', endResize);
-      document.addEventListener('pointercancel', endResize);
-      if (grip.setPointerCapture && e.pointerId !== undefined) grip.setPointerCapture(e.pointerId);
-      e.preventDefault();
-      e.stopPropagation();
     });
 
     function shut() {
