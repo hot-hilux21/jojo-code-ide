@@ -2034,6 +2034,33 @@ function runResetConfigReloadCheck() {
   } else {
     console.log('     every reset reloads the page');
   }
+  runResetBannerCheck();
+}
+
+// The note the reload after a reset is supposed to show. The page is built
+// the way it is after that reload - the flag already in storage - and then
+// app.js is run against it. What is being guarded: the first version asked
+// for "span:first-child" inside a banner whose first child was a <strong>,
+// so it threw before appendChild and the note never reached the page.
+function runResetBannerCheck() {
+  const page = makePage('en');
+  page.store.set('reset-setup-message', '1');
+  vm.runInContext(source, page.context, { filename: 'app.js' });
+
+  const banner = page.doc.body.children.find(
+    (el) => el.__attributes && el.__attributes.role === 'status');
+  if (!banner) {
+    failed = true;
+    console.log('FAIL the reset note was never added to the page');
+  } else if (!banner.children.length) {
+    failed = true;
+    console.log('FAIL the reset note was added but is empty');
+  } else if (page.store.has('reset-setup-message')) {
+    failed = true;
+    console.log('FAIL the reset note left its flag in storage for next time');
+  } else {
+    console.log('     the reset note appears after the page reloads');
+  }
 }
 
 // Reset every setting. The first click arms the button, the second does

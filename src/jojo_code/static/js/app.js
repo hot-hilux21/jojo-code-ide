@@ -2888,7 +2888,10 @@
         })
         .then(function (result) {
           if (result.ok) {
-            localStorage.setItem('reset-setup-message', 'Run setup again to apply new colours');
+            // A flag, not the words. The banner translates what it says
+            // when it shows it, so a message stored here in English would
+            // be the one string every other language never reaches.
+            localStorage.setItem('reset-setup-message', '1');
             window.location.reload();
             return;
           }
@@ -7213,6 +7216,64 @@
     });
   }
 
+  // A note after a reset, saying the settings went back and the setup
+  // screen is worth running again. Reset keeps setup_complete on purpose
+  // (routes.config_reset_api), so the wizard does not reopen on its own
+  // and this note is the only thing that says what happened.
+  //
+  // It has to live inside this IIFE. The tab-title animation below is a
+  // second top-level IIFE that cannot see anything declared here - it
+  // re-reads the catalogue for that reason - and the first version sat in
+  // it, where t() was undefined, the throw ran before appendChild, and the
+  // note never reached the page at all.
+  (function () {
+    if (!localStorage.getItem('reset-setup-message')) return;
+    localStorage.removeItem('reset-setup-message');
+
+    var banner = document.createElement('div');
+    banner.setAttribute('role', 'status');
+    banner.style.position = 'fixed';
+    banner.style.bottom = '20px';
+    banner.style.left = '20px';
+    banner.style.right = '20px';
+    banner.style.background = 'var(--panel-bg)';
+    banner.style.border = '2px solid var(--panel-border)';
+    banner.style.borderRadius = 'var(--radius-md)';
+    banner.style.padding = 'var(--space-2)';
+    banner.style.color = 'var(--on-panel-bg)';
+    banner.style.zIndex = '100';
+    banner.style.maxWidth = '90%';
+    banner.style.fontSize = '0.95rem';
+    banner.style.boxShadow = 'var(--shadow-sm)';
+
+    var title = document.createElement('strong');
+    title.textContent = t('settings.reset_applied');
+
+    var hint = document.createElement('span');
+    hint.textContent = ' ' + t('settings.setup_again');
+    hint.style.marginLeft = '1rem';
+    hint.style.opacity = '0.8';
+
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn btn-small';
+    close.textContent = '\u00d7';
+    close.setAttribute('aria-label', t('settings.close'));
+
+    banner.appendChild(title);
+    banner.appendChild(hint);
+    banner.appendChild(close);
+    document.body.appendChild(banner);
+
+    function shut() {
+      // Guarded: closing by hand and then hitting the timer would otherwise
+      // walk into a node that is already gone.
+      if (banner.parentNode) banner.parentNode.removeChild(banner);
+    }
+    close.addEventListener('click', shut);
+    setTimeout(shut, 8000);
+  })();
+
   // Last, so the app has already painted itself in the saved font and
   // size. The setup screen draws over all of it, and a wizard appearing
   // on top of a half-styled page looks like the app failed to load.
@@ -7444,41 +7505,6 @@
         HTMLElement.prototype.focus.call(input);
       };
     });
-  })();
-
-  // Show transient "run setup again" message if settings were just reset
-  (function () {
-    const msg = localStorage.getItem('reset-setup-message');
-    if (msg) {
-      const banner = document.createElement('div');
-      banner.style.cssText = `
-        position: fixed;
-        bottom: 20px;
-        left: 20px;
-        right: 20px;
-        background: var(--panel-bg);
-        border: 2px solid var(--panel-border);
-        border-radius: var(--radius-md);
-        padding: var(--space-2);
-        color: var(--on-panel-bg);
-        z-index: 100;
-        max-width: 90%;
-        font-size: 0.95rem;
-        box-shadow: var(--shadow-sm);
-      `;
-      banner.innerHTML = `
-        <strong>${t('settings.reset_applied')}</strong>
-        <span style="margin-left: 1rem; cursor: pointer; font-size: 1.2rem;">&times;</span>
-        <span style="margin-left: 1rem; opacity: 0.8;">${msg}</span>
-      `;
-      banner.querySelector('span:first-child').addEventListener('click', function () {
-        banner.parentNode.removeChild(banner);
-      });
-      // Auto-remove after 5 seconds
-      setTimeout(() => banner.parentNode.removeChild(banner), 5000);
-      document.body.appendChild(banner);
-      localStorage.removeItem('reset-setup-message');
-    }
   })();
 
   tick();
