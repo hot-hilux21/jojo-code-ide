@@ -657,6 +657,27 @@ class ShellVictoryEggTests(unittest.TestCase):
             result = session.exec('print("success")')
         self.assertFalse(result.get('mission_passed', False))
         self.assertFalse(result.get('victory_royale', False))
+        self.assertFalse(result.get('browser_egg', False))
+
+    def test_browser_opens_without_running_python(self):
+        session = self._session()
+        result = session.exec('  BROWSER  ')
+        self.assertTrue(result['browser_egg'])
+        self.assertEqual(result['output'], '')
+        self.assertEqual(result['error'], '')
+        self.assertNotIn('browser', result)
+
+    def test_the_media_eggs_carry_their_argument(self):
+        session = self._session()
+        yt = session.exec('youtube https://youtu.be/dQw4w9WgXcQ')
+        self.assertTrue(yt['youtube_egg'])
+        self.assertEqual(yt['egg_arg'], 'https://youtu.be/dQw4w9WgXcQ')
+        tt = session.exec('tiktok 7169245863444632874')
+        self.assertTrue(tt['tiktok_egg'])
+        self.assertEqual(tt['egg_arg'], '7169245863444632874')
+        plain = session.exec('browser')
+        self.assertTrue(plain['browser_egg'])
+        self.assertEqual(plain['egg_arg'], '')
 
 
 if __name__ == "__main__":

@@ -243,6 +243,20 @@ class ShellSession:
                     'output': '', 'error': '', 'error_type': '',
                     'victory_royale': True,
                 }
+            # Egg commands: a bare word that is not Python, optionally with
+            # an argument the page opens something with (a web address, a
+            # video link). None of them run anything in this process.
+            if isinstance(code, str):
+                egg_parts = code.strip().split(None, 1)
+                egg_word = egg_parts[0].lower() if egg_parts else ''
+                egg_arg = egg_parts[1].strip() if len(egg_parts) > 1 else ''
+            else:
+                egg_word, egg_arg = '', ''
+            if egg_word in ('browser', 'youtube', 'tiktok'):
+                return {
+                    'output': '', 'error': '', 'error_type': '',
+                    f'{egg_word}_egg': True, 'egg_arg': egg_arg,
+                }
             proc = self._send({'code': code})
             result = self._read_reply(proc, timeout or self._timeout)
             # Cheat codes: a bare word that is not Python is still allowed

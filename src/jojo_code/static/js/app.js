@@ -6424,6 +6424,18 @@
     shellPost('/api/shell/exec', code)
       .then(function (data) {
         if (shellFail(data)) return;
+        if (data.browser_egg) {
+          openEggWindow(t('browser.title'), 'browser', data.egg_arg || '');
+          return;
+        }
+        if (data.youtube_egg) {
+          openEggWindow(t('media.youtube'), 'youtube', data.egg_arg || '');
+          return;
+        }
+        if (data.tiktok_egg) {
+          openEggWindow(t('media.tiktok'), 'tiktok', data.egg_arg || '');
+          return;
+        }
         if (data.ay) {
           startAy();
         } else if (data.ay_stop) {
@@ -6599,6 +6611,260 @@
         shellBusy = false;
         if (shellInput) shellInput.focus();
       });
+  }
+
+  // ---------- Cheeky windows ----------
+  // A browser, a YouTube player and a TikTok player, all on the floating
+  // window the Doom egg already uses: drag the bar, grab the corner to
+  // resize, go fullscreen, close it and it is gone. Nothing is kept --
+  // no history, no config key, no storage of ours. The frame is sandboxed
+  // without allow-same-origin for the browser, so a page inside it runs
+  // with an opaque origin and cannot read this app.
+  function openEggWindow(title, kind, initial) {
+    var overlay = document.createElement('div');
+    overlay.style.position = 'fixed';
+    overlay.style.inset = '0';
+    overlay.style.zIndex = '9999';
+
+    var win = document.createElement('div');
+    win.style.position = 'absolute';
+    win.style.left = '80px';
+    win.style.top = '60px';
+    win.style.width = '800px';
+    win.style.height = '600px';
+    win.style.maxWidth = '100vw';
+    win.style.maxHeight = '100vh';
+    win.style.display = 'flex';
+    win.style.flexDirection = 'column';
+    win.style.overflow = 'hidden';
+    win.style.background = 'var(--panel-bg)';
+    win.style.border = '1px solid var(--panel-border)';
+    win.style.borderRadius = 'var(--radius-md)';
+    win.style.boxShadow = 'var(--shadow-3)';
+
+    var bar = document.createElement('div');
+    bar.style.display = 'flex';
+    bar.style.gap = '8px';
+    bar.style.alignItems = 'center';
+    bar.style.padding = '6px 10px';
+    bar.style.background = 'var(--bg)';
+    bar.style.borderBottom = '1px solid var(--panel-border)';
+    bar.style.cursor = 'move';
+    bar.style.userSelect = 'none';
+
+    var name = document.createElement('strong');
+    name.textContent = title;
+
+    var address = document.createElement('input');
+    address.type = 'text';
+    address.autocomplete = 'off';
+    address.spellcheck = false;
+    address.placeholder = kind === 'browser' ? t('browser.address') : t('media.video_link');
+    address.setAttribute('aria-label', address.placeholder);
+    address.style.flex = '1';
+    address.style.minWidth = '0';
+
+    var go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'btn btn-small';
+    go.textContent = t('nav.open');
+
+    var full = document.createElement('button');
+    full.type = 'button';
+    full.className = 'btn btn-small';
+    full.textContent = '( )';
+    full.setAttribute('aria-label', t('doom.fullscreen'));
+
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn btn-small';
+    close.textContent = '\u00d7';
+    close.setAttribute('aria-label', t('doom.close'));
+
+    var note = document.createElement('p');
+    note.textContent = t('browser.private');
+    note.style.margin = '4px 10px';
+    note.style.color = 'var(--muted)';
+    note.style.fontSize = '0.9rem';
+
+    var frame = document.createElement('iframe');
+    frame.title = title;
+    frame.style.flex = '1';
+    frame.style.width = '100%';
+    frame.style.minHeight = '0';
+    frame.style.border = '0';
+    frame.style.background = 'var(--bg)';
+    frame.setAttribute('referrerpolicy', 'no-referrer');
+    if (kind === 'browser') {
+      // No allow-same-origin: the page gets an opaque origin and keeps
+      // no memory of this app, which is the whole point of the egg.
+      frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals');
+    } else {
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-presentation');
+      frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+      frame.setAttribute('allowfullscreen', 'true');
+    }
+
+    var grip = document.createElement('div');
+    grip.style.position = 'absolute';
+    grip.style.right = '0';
+    grip.style.bottom = '0';
+    grip.style.width = '16px';
+    grip.style.height = '16px';
+    grip.style.cursor = 'nwse-resize';
+    grip.style.background = 'rgba(255, 255, 255, 0.25)';
+
+    bar.appendChild(name);
+    bar.appendChild(address);
+    bar.appendChild(go);
+    bar.appendChild(full);
+    bar.appendChild(close);
+    win.appendChild(bar);
+    win.appendChild(note);
+    win.appendChild(frame);
+    win.appendChild(grip);
+    overlay.appendChild(win);
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', title);
+    document.body.appendChild(overlay);
+
+    // What each kind accepts. A bare phrase for the browser searches, and
+    // a link or an id for the players; anything else is refused in words
+    // rather than left as a blank frame.
+    function resolve(raw) {
+      var value = (raw || '').trim();
+      if (!value) return null;
+      if (kind === 'browser') {
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(value) && value.indexOf('.') !== -1) {
+          value = 'https://' + value;
+        }
+        var target;
+        try {
+          target = new URL(value);
+        } catch (e) {
+          target = null;
+        }
+        if (!target || (target.protocol !== 'http:' && target.protocol !== 'https:')) {
+          return 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(value);
+        }
+        if (target.origin === window.location.origin) return null;
+        return target.href;
+      }
+      if (kind === 'youtube') {
+        var yt = value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtube-nocookie\.com\/embed\/)([\w-]{6,})/i);
+        if (yt) return 'https://www.youtube.com/embed/' + yt[1];
+        if (/^[\w-]{6,}$/.test(value)) return 'https://www.youtube.com/embed/' + value;
+        return null;
+      }
+      var tt = value.match(/tiktok\.com\/@[^/?#]+\/video\/(\d+)/i);
+      if (tt) return 'https://www.tiktok.com/embed/v2/' + tt[1];
+      if (/^\d{6,}$/.test(value)) return 'https://www.tiktok.com/embed/v2/' + value;
+      return null;
+    }
+
+    function navigate() {
+      var src = resolve(address.value);
+      if (!src) {
+        note.textContent = t('media.blocked');
+        return;
+      }
+      note.textContent = t('browser.private');
+      frame.src = src;
+      address.value = src;
+    }
+
+    // Dragging, resizing and fullscreen are the Doom window's own moves,
+    // kept here so all four windows feel the same.
+    var dragging = false, dragId = null, dx = 0, dy = 0;
+    function onDragMove(e) {
+      if (!dragging || e.pointerId !== dragId) return;
+      win.style.left = (e.clientX - dx) + 'px';
+      win.style.top = (e.clientY - dy) + 'px';
+    }
+    function endDrag(e) {
+      if (e.pointerId !== dragId) return;
+      dragging = false;
+      dragId = null;
+      document.removeEventListener('pointermove', onDragMove);
+      document.removeEventListener('pointerup', endDrag);
+      document.removeEventListener('pointercancel', endDrag);
+    }
+    bar.addEventListener('pointerdown', function (e) {
+      if (document.fullscreenElement || e.target === address) return;
+      dragging = true;
+      dragId = e.pointerId;
+      dx = e.clientX - win.offsetLeft;
+      dy = e.clientY - win.offsetTop;
+      document.addEventListener('pointermove', onDragMove);
+      document.addEventListener('pointerup', endDrag);
+      document.addEventListener('pointercancel', endDrag);
+      e.preventDefault();
+    });
+
+    var resizing = false, resizeId = null, sx = 0, sy = 0, sw = 0, sh = 0;
+    function onResizeMove(e) {
+      if (!resizing || e.pointerId !== resizeId) return;
+      win.style.width = Math.max(320, sw + (e.clientX - sx)) + 'px';
+      win.style.height = Math.max(240, sh + (e.clientY - sy)) + 'px';
+    }
+    function endResize(e) {
+      if (e.pointerId !== resizeId) return;
+      resizing = false;
+      resizeId = null;
+      document.removeEventListener('pointermove', onResizeMove);
+      document.removeEventListener('pointerup', endResize);
+      document.removeEventListener('pointercancel', endResize);
+    }
+    grip.addEventListener('pointerdown', function (e) {
+      if (document.fullscreenElement) return;
+      resizing = true;
+      resizeId = e.pointerId;
+      sx = e.clientX;
+      sy = e.clientY;
+      sw = win.offsetWidth;
+      sh = win.offsetHeight;
+      document.addEventListener('pointermove', onResizeMove);
+      document.addEventListener('pointerup', endResize);
+      document.addEventListener('pointercancel', endResize);
+      if (grip.setPointerCapture && e.pointerId !== undefined) grip.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    function shut() {
+      // The whole session goes: the frame, the window and any address
+      // that was typed into it.
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+      frame.removeAttribute('src');
+      overlay.remove();
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') shut();
+    }
+
+    go.addEventListener('click', navigate);
+    close.addEventListener('click', shut);
+    address.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        navigate();
+      }
+    });
+    full.addEventListener('click', function () {
+      if (document.fullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen();
+        return;
+      }
+      if (win.requestFullscreen) win.requestFullscreen();
+      else if (win.webkitRequestFullscreen) win.webkitRequestFullscreen();
+    });
+    document.addEventListener('keydown', onKey);
+
+    if (initial) address.value = initial;
+    if (initial) navigate();
+    address.focus();
   }
 
   function shellClear() {
