@@ -6718,7 +6718,7 @@
     frame.style.minHeight = '0';
     frame.style.border = '0';
     frame.style.background = 'var(--bg)';
-    frame.setAttribute('referrerpolicy', 'no-referrer');
+    frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     if (kind === 'browser') {
       // No allow-same-origin: the page gets an opaque origin and keeps
       // no memory of this app, which is the whole point of the egg.
@@ -6834,10 +6834,14 @@
         ? 'allow-scripts allow-same-origin allow-popups allow-presentation'
         : 'allow-scripts allow-forms allow-modals');
       // Error 153: a player that cannot say where it is being embedded
-      // from is refused. no-referrer hides exactly that, so a player is
-      // given its origin and a page loaded in browser mode is not - keeping
-      // the referrer off is the point of that window.
-      frame.setAttribute('referrerpolicy', player ? 'origin' : 'no-referrer');
+      // from is refused, so a player is given its origin. A page in
+      // browser mode gets the default policy rather than no-referrer:
+      // Bing serves its results only to requests that carry a referrer
+      // and renders just the header to the rest - checked against the
+      // live site with the sandbox held fixed. The default sends the
+      // origin alone, never the address or the search, and the window
+      // still keeps no history and no storage.
+      frame.setAttribute('referrerpolicy', player ? 'origin' : 'strict-origin-when-cross-origin');
       if (player) {
         frame.setAttribute('allow',
           'autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
