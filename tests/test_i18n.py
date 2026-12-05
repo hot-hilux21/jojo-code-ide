@@ -18,7 +18,8 @@ TEMPLATE = ROOT / "src" / "jojo_code" / "templates" / "index.html"
 APP_JS = ROOT / "src" / "jojo_code" / "static" / "js" / "app.js"
 STYLESHEET = ROOT / "src" / "jojo_code" / "static" / "css" / "style.css"
 
-LOCALES = ("en", "hi", "fr", "es", "ar", "uk", "hj", "pt", "ru", "ko", "ja", "zh", "el")
+LOCALES = ("en", "hi", "fr", "es", "ar", "uk", "hj", "pt", "ru", "ko", "ja", "zh",
+           "el", "id", "ur", "pa", "ha", "sw")
 
 
 class CatalogueCompleteness(unittest.TestCase):
@@ -127,9 +128,12 @@ class LocaleRegistry(unittest.TestCase):
                 self.assertTrue(english.strip())
                 self.assertIn(direction, ("ltr", "rtl"))
 
-    def test_arabic_is_the_only_rtl_language(self):
+    def test_only_arabic_script_languages_are_rtl(self):
+        # Right-to-left follows the script, not the language: Arabic and the
+        # Hijazi dialect are Arabic script, and so is Urdu. Punjabi is here
+        # in Gurmukhi, which runs left to right.
         rtl = [c for c, (_, _, d) in i18n.LANGUAGES.items() if d == "rtl"]
-        self.assertEqual(rtl, ["ar", "hj"])
+        self.assertEqual(rtl, ["ar", "hj", "ur"])
 
     def test_normalise_rejects_unknown_and_non_strings(self):
         for value in ("zz", "", None, 5, ["fr"], True):
