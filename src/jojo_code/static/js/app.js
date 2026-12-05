@@ -6798,6 +6798,15 @@
       frame.setAttribute('sandbox', player
         ? 'allow-scripts allow-same-origin allow-popups allow-presentation'
         : 'allow-scripts allow-forms allow-modals');
+      // Error 153: a player that cannot say where it is being embedded
+      // from is refused. no-referrer hides exactly that, so a player is
+      // given its origin and a page loaded in browser mode is not - keeping
+      // the referrer off is the point of that window.
+      frame.setAttribute('referrerpolicy', player ? 'origin' : 'no-referrer');
+      if (player) {
+        frame.setAttribute('allow',
+          'autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      }
       frame.src = src;
       address.value = src;
     }
@@ -7256,42 +7265,51 @@
     var banner = document.createElement('div');
     banner.setAttribute('role', 'status');
     banner.style.position = 'fixed';
-    banner.style.bottom = '20px';
-    banner.style.left = '20px';
-    banner.style.right = '20px';
+    banner.style.bottom = '12px';
+    // Both insets at zero with a margin of auto is how a fixed box centres
+    // itself: it takes the width it is given and centres on the viewport.
+    banner.style.left = '0';
+    banner.style.right = '0';
+    banner.style.margin = '0 auto';
+    banner.style.width = 'min(460px, calc(100% - 24px))';
     banner.style.background = 'var(--panel-bg)';
-    banner.style.border = '2px solid var(--panel-border)';
+    banner.style.border = '1px solid var(--panel-border)';
     banner.style.borderRadius = 'var(--radius-md)';
-    banner.style.padding = 'var(--space-2)';
+    banner.style.padding = '6px 10px';
     banner.style.color = 'var(--on-panel-bg)';
     banner.style.zIndex = '100';
-    banner.style.maxWidth = '90%';
-    banner.style.fontSize = '0.95rem';
+    banner.style.fontSize = '0.9rem';
     banner.style.boxShadow = 'var(--shadow-sm)';
-    // One row, close at the far right. Left to flow on its own the button
-    // lands at the end of the sentence, which is the last place a reader
-    // looking for a way out would look.
+    // One row. The words take the space that is left and centre themselves
+    // inside it, and the close keeps the pill's right edge - so the line
+    // reads as centred rather than centred around the button.
     banner.style.display = 'flex';
     banner.style.alignItems = 'center';
-    banner.style.gap = '1rem';
+    banner.style.gap = '0.5rem';
 
     var title = document.createElement('strong');
     title.textContent = t('settings.reset_applied');
 
     var hint = document.createElement('span');
     hint.textContent = ' ' + t('settings.setup_again');
-    hint.style.marginLeft = '1rem';
     hint.style.opacity = '0.8';
+
+    // One centred line of words, with the close keeping the pill's right
+    // edge. Without this wrapper the two sentences and the button share a
+    // row, and centring that row would centre it around the button.
+    var words = document.createElement('span');
+    words.style.flex = '1';
+    words.style.textAlign = 'center';
+    words.appendChild(title);
+    words.appendChild(hint);
 
     var close = document.createElement('button');
     close.type = 'button';
     close.className = 'btn btn-small';
     close.textContent = '\u00d7';
     close.setAttribute('aria-label', t('settings.close'));
-    close.style.marginLeft = 'auto';
 
-    banner.appendChild(title);
-    banner.appendChild(hint);
+    banner.appendChild(words);
     banner.appendChild(close);
     document.body.appendChild(banner);
 
