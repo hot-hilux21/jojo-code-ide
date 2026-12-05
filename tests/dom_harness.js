@@ -2089,10 +2089,13 @@ function runResetBannerCheck() {
 // and the one that was never exercised at all when the feature shipped
 // dead.
 function runShellEggCheck() {
-  // Two commands, two windows. The browser one needs URL, which a real
+  // Three commands, three windows. The browser one needs URL, which a real
   // page has and a vm context does not unless it is put here.
   runOneEgg('browser example.com', 'example.com',
             'a browser command opens a window on the site');
+  runOneEgg('browser https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'youtube.com/embed/dQw4w9WgXcQ',
+            'a youtube link in the browser window goes to the player, not the site');
   runOneEgg('youtube dQw4w9WgXcQ', 'youtube.com/embed/',
             'a youtube command opens a window with the player in it');
 }

@@ -6737,35 +6737,50 @@
     // What each kind accepts. A bare phrase for the browser searches, and
     // a link or an id for the players; anything else is refused in words
     // rather than left as a blank frame.
-    function resolve(raw) {
-      var value = (raw || '').trim();
-      if (!value) return null;
-      if (kind === 'browser') {
-        if (!/^[a-z][a-z0-9+.-]*:/i.test(value) && value.indexOf('.') !== -1) {
-          value = 'https://' + value;
-        }
-        var target;
-        try {
-          target = new URL(value);
-        } catch (e) {
-          target = null;
-        }
-        if (!target || (target.protocol !== 'http:' && target.protocol !== 'https:')) {
-          return 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(value);
-        }
-        if (target.origin === window.location.origin) return null;
-        return target.href;
-      }
-      if (kind === 'youtube') {
-        var yt = value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtube-nocookie\.com\/embed\/)([\w-]{6,})/i);
-        if (yt) return 'https://www.youtube.com/embed/' + yt[1];
-        if (/^[\w-]{6,}$/.test(value)) return 'https://www.youtube.com/embed/' + value;
-        return null;
-      }
+    function youtubeSrc(value) {
+      var yt = value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtube-nocookie\.com\/embed\/)([\w-]{6,})/i);
+      if (yt) return 'https://www.youtube.com/embed/' + yt[1];
+      if (/^[\w-]{6,}$/.test(value)) return 'https://www.youtube.com/embed/' + value;
+      return null;
+    }
+
+    function tiktokSrc(value) {
       var tt = value.match(/tiktok\.com\/@[^/?#]+\/video\/(\d+)/i);
       if (tt) return 'https://www.tiktok.com/embed/v2/' + tt[1];
       if (/^\d{6,}$/.test(value)) return 'https://www.tiktok.com/embed/v2/' + value;
       return null;
+    }
+
+    function resolve(raw) {
+      var value = (raw || '').trim();
+      if (!value) return null;
+      if (kind === 'youtube') return youtubeSrc(value);
+      if (kind === 'tiktok') return tiktokSrc(value);
+
+      // Browser mode. A video link opened as an ordinary page lands on the
+      // site itself, and YouTube and TikTok both answer X-Frame-Options:
+      // sameorigin, so the frame stays blank with nothing on screen to say
+      // why. Their embed endpoints are the ones that allow framing, so a
+      // video link goes there. A video site with no video in it - a
+      // homepage, a search - has no embed to offer, so it is refused in
+      // words instead of showing an empty box.
+      if (/youtube\.com|youtu\.be|tiktok\.com/i.test(value)) {
+        return youtubeSrc(value) || tiktokSrc(value);
+      }
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(value) && value.indexOf('.') !== -1) {
+        value = 'https://' + value;
+      }
+      var target;
+      try {
+        target = new URL(value);
+      } catch (e) {
+        target = null;
+      }
+      if (!target || (target.protocol !== 'http:' && target.protocol !== 'https:')) {
+        return 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(value);
+      }
+      if (target.origin === window.location.origin) return null;
+      return target.href;
     }
 
     function navigate() {
@@ -6775,6 +6790,14 @@
         return;
       }
       note.textContent = t('browser.private');
+      // A player needs its own origin for cookies and storage; a page
+      // loaded in browser mode must not get one. Which applies follows
+      // from where the frame is going, not from which window opened it:
+      // browser mode sends a video link to an embed as well.
+      var player = kind !== 'browser' || /\/embed\//.test(src);
+      frame.setAttribute('sandbox', player
+        ? 'allow-scripts allow-same-origin allow-popups allow-presentation'
+        : 'allow-scripts allow-forms allow-modals');
       frame.src = src;
       address.value = src;
     }
@@ -7245,6 +7268,12 @@
     banner.style.maxWidth = '90%';
     banner.style.fontSize = '0.95rem';
     banner.style.boxShadow = 'var(--shadow-sm)';
+    // One row, close at the far right. Left to flow on its own the button
+    // lands at the end of the sentence, which is the last place a reader
+    // looking for a way out would look.
+    banner.style.display = 'flex';
+    banner.style.alignItems = 'center';
+    banner.style.gap = '1rem';
 
     var title = document.createElement('strong');
     title.textContent = t('settings.reset_applied');
@@ -7259,6 +7288,7 @@
     close.className = 'btn btn-small';
     close.textContent = '\u00d7';
     close.setAttribute('aria-label', t('settings.close'));
+    close.style.marginLeft = 'auto';
 
     banner.appendChild(title);
     banner.appendChild(hint);
