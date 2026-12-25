@@ -124,8 +124,11 @@
             <th scope="col">Account</th>
             <th scope="col">Email</th>
             <th scope="col">Signed up</th>
+            <th scope="col">Last seen</th>
             <th scope="col">XP</th>
             <th scope="col">Streak</th>
+            <th scope="col">Code runs</th>
+            <th scope="col">Shell runs</th>
             <th scope="col">Files</th>
             <th scope="col">Settings saved</th>
             <th scope="col">Actions</th>
@@ -137,8 +140,11 @@
               <td><span translate="no">{{ account.username }}</span>{% if account.admin %} (admin){% endif %}</td>
               <td>{% if account.email %}<span translate="no">{{ account.email }}</span>{% if account.verified %} (verified){% endif %}{% else %}None{% endif %}</td>
               <td>{{ account.joined or 'Unknown' }}</td>
+              <td>{{ account.last_login or 'Never' }}</td>
               <td>{{ account.xp }}</td>
               <td>{{ account.streak }}</td>
+              <td>{{ account.runs }}</td>
+              <td>{{ account.shell_runs }}</td>
               <td>{{ account.files }}</td>
               <td>{{ 'Yes' if account.settings else 'No' }}</td>
               <td>
@@ -157,7 +163,7 @@
               </td>
             </tr>
           {% else %}
-            <tr><td colspan="7">No accounts yet.</td></tr>
+            <tr><td colspan="11">No accounts yet.</td></tr>
           {% endfor %}
         </tbody>
       </table>

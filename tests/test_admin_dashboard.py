@@ -41,6 +41,20 @@ class AdminDashboardTests(unittest.TestCase):
         self.assertNotIn("scrypt:", html)
         self.assertNotIn("pbkdf2:", html)
 
+    def test_dashboard_lists_activity_counters(self):
+        users.register("ada@example.com", "a long passphrase")
+        users.award_xp("ada@example.com", "code_run")
+        users.touch_login("ada@example.com")
+        self._login_as_admin()
+        html = self.client.get("/admin").get_data(as_text=True)
+        self.assertIn("Code runs", html)
+        self.assertIn("Shell runs", html)
+        self.assertIn("Last seen", html)
+        # A signed-in reader with one run shows the run, not a blank cell.
+        summary = {a["username"]: a for a in users.account_summary()}
+        self.assertEqual(summary["ada@example.com"]["runs"], 1)
+        self.assertTrue(summary["ada@example.com"]["last_login"])
+
     def _login_as_admin(self):
         users.ensure_admin()
         return self.client.post('/admin', data={

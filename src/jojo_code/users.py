@@ -130,6 +130,11 @@ XP_REWARDS = {
     'code_run': 10, 'shell': 5, 'file_saved': 20, 'cloud_saved': 30,
     'avatar_uploaded': 30, 'feedback_sent': 40,
 }
+# The two actions counted per reader alongside XP. XP mixes in streak bonuses
+# so it can never be read back as "how often did this person code"; these
+# plain totals can. No other action gets a counter, and nothing here records
+# where the reader was or when they browsed.
+COUNTER_FOR_REASON = {'code_run': 'runs', 'shell': 'shell_runs'}
 RANKS = (
     ('bronze', 0), ('silver', 500), ('gold', 1000), ('platinum', 1800),
     ('diamond', 3000), ('elite', 5000), ('unreal', 8000),
@@ -177,8 +182,22 @@ def award_xp(username, reason):
         return False, 0
     _add_xp(record, amount)
     _touch_streak(record)
+    counter = COUNTER_FOR_REASON.get(reason)
+    if counter:
+        record[counter] = int(record.get(counter) or 0) + 1
     save_users(users)
     return True, int(record['xp'])
+
+
+def touch_login(username):
+    """Stamp the moment this account signed in. A time, nothing else."""
+    username = (username or '').strip().lower()
+    users = load_users()
+    record = users.get(username)
+    if not record:
+        return
+    record['last_login'] = time.time()
+    save_users(users)
 
 
 def streak(username):
@@ -285,6 +304,11 @@ def account_summary():
             'admin': bool(record.get('admin')),
             'xp': int(record.get('xp') or 0),
             'streak': int(record.get('streak') or 0),
+            'runs': int(record.get('runs') or 0),
+            'shell_runs': int(record.get('shell_runs') or 0),
+            'last_login': (time.strftime('%Y-%m-%d %H:%M',
+                                         time.gmtime(record['last_login']))
+                           if record.get('last_login') else ''),
             'leaderboard_optin': bool(record.get('leaderboard_optin')),
         })
     return result

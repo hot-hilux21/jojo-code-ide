@@ -2,6 +2,7 @@
 import pathlib
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -58,6 +59,36 @@ class AchievementTests(unittest.TestCase):
         self.assertEqual(state["rank"], "gold")
         self.assertEqual(state["level"], 5)
         self.assertEqual(state["next_rank"], "platinum")
+
+    def test_running_and_shell_are_counted_per_reader(self):
+        # XP mixes in streak bonuses, so it can never be read back as "how
+        # often did this person code". The plain totals can, and only the
+        # two actions that run code get one.
+        users.register("ada", "a long passphrase")
+        users.award_xp("ada", "code_run")
+        users.award_xp("ada", "code_run")
+        users.award_xp("ada", "shell")
+        users.award_xp("ada", "file_saved")
+        record = users.load_users()["ada"]
+        self.assertEqual(record["runs"], 2)
+        self.assertEqual(record["shell_runs"], 1)
+
+    def test_last_login_is_only_a_time_and_old_accounts_stay_blank(self):
+        users.register("ada", "a long passphrase")
+        users.touch_login("ada")
+        record = users.load_users()["ada"]
+        self.assertGreaterEqual(record["last_login"], time.time() - 5)
+        summary = {a["username"]: a for a in users.account_summary()}
+        self.assertTrue(summary["ada"]["last_login"])
+        self.assertEqual(summary["ada"]["runs"], 0)
+
+        # An account created before this field existed must not crash the
+        # dashboard or show a fake date.
+        users.save_users({"ada": {"password_hash": "x", "created": 1.0}})
+        summary = {a["username"]: a for a in users.account_summary()}
+        self.assertEqual(summary["ada"]["last_login"], "")
+        self.assertEqual(summary["ada"]["runs"], 0)
+        self.assertEqual(summary["ada"]["shell_runs"], 0)
 
     def test_no_client_callable_xp_endpoint(self):
         users.register("ada", "a long passphrase")

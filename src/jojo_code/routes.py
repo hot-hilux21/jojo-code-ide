@@ -2977,6 +2977,7 @@ def auth_register_confirm_api():
     if not ok:
         return jsonify({'success': False, 'error': reason}), 400
     session['user_username'] = username
+    users.touch_login(username)
     return jsonify({'success': True, 'username': username})
 
 
@@ -2989,6 +2990,7 @@ def auth_login_api():
         return jsonify({'success': False, 'error': 'invalid credentials'}), 403
     from flask import session
     session['user_username'] = users.resolve_username(identifier)
+    users.touch_login(session['user_username'])
     return jsonify({'success': True, 'username': session['user_username']})
 
 
