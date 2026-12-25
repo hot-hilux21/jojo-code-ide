@@ -243,6 +243,24 @@ class ShellSession:
                     'output': '', 'error': '', 'error_type': '',
                     'victory_royale': True,
                 }
+            # The cheat sheet: "!command" names every bare word this shell
+            # answers without running it, so a reader never has to guess.
+            if word in ('!command', '!commands'):
+                return {
+                    'output': (
+                        'Easter eggs - type one on its own:\n'
+                        '  ay             the chant\n'
+                        '  stop ay        silence the chant\n'
+                        '  success        mission passed\n'
+                        '  victory        victory royale\n'
+                        '  doom           play Doom\n'
+                        '  admin          open the admin page\n'
+                        '  browser [url]  open a web page\n'
+                        '  youtube [url]  open a video\n'
+                        '  tiktok [url]   open a TikTok\n'
+                    ),
+                    'error': '', 'error_type': '',
+                }
             # Egg commands: a bare word that is not Python, optionally with
             # an argument the page opens something with (a web address, a
             # video link). None of them run anything in this process.

@@ -497,6 +497,34 @@ class ShellRouteTests(unittest.TestCase):
         self.assertFalse(reply["youtube_egg"])
         self.assertFalse(reply["tiktok_egg"])
 
+    def test_command_lists_every_egg(self):
+        # "!command" is the cheat sheet. It has to survive the route, which
+        # builds its own response and lists the keys it passes on, and it is
+        # a listing: no window opens and nothing plays.
+        sid = self.start()
+
+        reply = self.client.post(
+            "/api/shell/exec", json={"session": sid, "code": "!command"}
+        ).get_json()
+        self.assertTrue(reply["success"])
+        for name in ("ay", "stop ay", "success", "victory", "doom",
+                     "admin", "browser", "youtube", "tiktok"):
+            self.assertIn(name, reply["output"])
+        self.assertFalse(reply["browser_egg"])
+        self.assertFalse(reply["doom"])
+        self.assertFalse(reply["mission_passed"])
+
+        # "commands" reads the same way; ordinary Python is untouched.
+        reply = self.client.post(
+            "/api/shell/exec", json={"session": sid, "code": "  !COMMAND  "}
+        ).get_json()
+        self.assertIn("Easter eggs", reply["output"])
+
+        reply = self.client.post(
+            "/api/shell/exec", json={"session": sid, "code": "print('hi')"}
+        ).get_json()
+        self.assertNotIn("Easter eggs", reply["output"])
+
     def test_a_command_in_a_session_that_is_gone_says_so(self):
         # The reader's own process may have been evicted, or the page may have
         # been closed for a while. This is a sentence, not a stack trace.
