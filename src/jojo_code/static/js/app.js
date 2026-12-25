@@ -932,6 +932,14 @@
   // stacking new ones.
   var themeStyleEl = null;
 
+  function syncQuickThemeButtons(themeKey) {
+    document.querySelectorAll('.theme-quick-btn[data-theme-mode]').forEach(function (btn) {
+      var on = btn.getAttribute('data-theme-mode') === themeKey;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.classList.toggle('active', on);
+    });
+  }
+
   function applyTheme(themeKey) {
     var c = themePalette[themeKey] || themePalette;
     if (!c.bg) return;
@@ -971,6 +979,7 @@
     themeStyleEl.textContent = rules;
     editor.setOption('theme', 'accessible-theme');
     applyCustomChrome(themeKey);
+    syncQuickThemeButtons(themeKey);
     updatePreview();
   }
 
@@ -5118,6 +5127,18 @@
     if (!themeBuilder) return;
     themeBuilder.hidden = themeSelect.value !== 'custom';
   }
+
+  document.querySelectorAll('.theme-quick-btn[data-theme-mode]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var mode = btn.getAttribute('data-theme-mode');
+      if (!mode) return;
+      if (themeSelect) themeSelect.value = mode;
+      applyTheme(mode);
+      body.setAttribute('data-theme', mode);
+      syncThemeBuilder();
+      saveConfig({ theme: mode });
+    });
+  });
 
   function customFieldHex(key) {
     return document.getElementById('theme-custom-' + key);

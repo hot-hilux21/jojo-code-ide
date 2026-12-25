@@ -417,6 +417,7 @@ body[data-gradient='off'] {
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-5);
+  padding-inline-end: 11rem;
   background: var(--panel-bg);
   border-bottom: 1px solid var(--panel-border);
   box-shadow: var(--shadow-1);
@@ -478,6 +479,26 @@ body[data-gradient='off'] {
    the credits are reachable without hunting through the Settings dialog. */
 .brand-credits {
   margin-inline-start: 0;
+}
+
+.theme-quick {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+}
+
+.theme-quick-label {
+  font-size: 0.85em;
+  color: var(--muted);
+  margin-right: var(--space-1);
+}
+
+.theme-quick-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
 }
 
 .toolbar {

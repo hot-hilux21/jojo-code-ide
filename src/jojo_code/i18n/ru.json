@@ -600,5 +600,9 @@
   "tab.title_9": "Jojo Code: आराम से",
   "tab.title_10": "Jojo Code: confort",
   "tab.title_11": "Jojo Code: comodidad",
-  "tab.title_12": "Jojo Code: lê bem"
+  "tab.title_12": "Jojo Code: lê bem",
+  "theme.appearance": "Appearance",
+  "theme.mode_light": "Light",
+  "theme.mode_dark": "Dark",
+  "theme.mode_oled": "OLED"
 }

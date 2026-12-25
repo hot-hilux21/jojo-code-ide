@@ -600,5 +600,9 @@
   "tab.title_9": "Jojo Code: зручно",
   "tab.title_10": "Jojo Code reads well",
   "tab.title_11": "Jojo Code: اردو میں آسان هے",
-  "tab.title_12": "Jojo Code: 읽기 요원"
+  "tab.title_12": "Jojo Code: 읽기 요원",
+  "theme.appearance": "Appearance",
+  "theme.mode_light": "Light",
+  "theme.mode_dark": "Dark",
+  "theme.mode_oled": "OLED"
 }

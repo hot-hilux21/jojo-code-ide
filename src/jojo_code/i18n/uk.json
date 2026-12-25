@@ -600,5 +600,9 @@
   "tab.title_9": "Jojo Code: 读得顺",
   "tab.title_10": "Jojo Code: εύκολα",
   "tab.title_11": "Jojo Code: براحة",
-  "tab.title_12": "Jojo Code: بسهولة"
+  "tab.title_12": "Jojo Code: بسهولة",
+  "theme.appearance": "Appearance",
+  "theme.mode_light": "Light",
+  "theme.mode_dark": "Dark",
+  "theme.mode_oled": "OLED"
 }

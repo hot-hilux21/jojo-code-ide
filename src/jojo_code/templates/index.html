@@ -140,6 +140,13 @@
               title="{{ t('about.button_title') }}">{{ t('about.button') }}</button>
     </div>
 
+    <div class="theme-quick" role="group" aria-label="{{ t('theme.appearance') }}">
+      <span class="theme-quick-label">{{ t('theme.appearance') }}</span>
+      <button type="button" class="btn btn-small theme-quick-btn" data-theme-mode="light" aria-pressed="false">{{ t('theme.mode_light') }}</button>
+      <button type="button" class="btn btn-small theme-quick-btn" data-theme-mode="dark" aria-pressed="false">{{ t('theme.mode_dark') }}</button>
+      <button type="button" class="btn btn-small theme-quick-btn" data-theme-mode="amoled" aria-pressed="false">{{ t('theme.mode_oled') }}</button>
+    </div>
+
     <div class="toolbar" role="toolbar" aria-label="{{ t('nav.tools') }}">
       <button id="btn-run" class="btn btn-primary" title="{{ t('nav.run_title', config.get('run_key', 'Ctrl+Enter')) }}"
               aria-label="{{ t('nav.run') }}">
