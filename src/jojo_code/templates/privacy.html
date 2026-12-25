@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="{{ config.locale if config.locale else 'en' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="{{ page_bg if page_bg else '#0d0d0d' }}">
+  <title>Privacy - Jojo Code</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ version }}-{{ build_commit }}">
+  {% for face in font_faces %}
+  <link rel="preload" as="font" type="font/ttf" crossorigin href="{{ face.url }}">
+  {% endfor %}
+  <style>
+    :root { color-scheme: {{ color_scheme or 'dark' }}; }
+    {% for face in font_faces %}
+    @font-face {
+      font-family: '{{ face.family }}';
+      src: url('{{ face.url }}') format('truetype');
+      font-weight: {{ face.weight }};
+      font-display: swap;
+    }
+    {% endfor %}
+    /* The page is as tall as the text, not as tall as the window, so the
+       background has to cover the whole of it. The app's own rule sets a
+       fixed height for the body, which would leave the colour stopping
+       partway down a long page. */
+    html, body { height: auto; }
+    body { min-height: 100vh; }
+    h1 { text-wrap: balance; }
+    a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body data-theme="{{ theme }}"
+      style="--font-family: {{ font_family }}; {% if page_bg %}--bg: {{ page_bg }};{% endif %}{% if page_fg %}--fg: {{ page_fg }};{% endif %}min-height: 100vh;">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <main id="main" style="max-width:760px;margin:0 auto;padding:2rem 1rem;flex:1;">
+    <h1>What Jojo Code keeps about you</h1>
+    <p>This page is written in plain words on purpose. It lists everything the
+      app stores, and everything it never stores. It matches what the code
+      actually does.</p>
+
+    <h2>What is kept</h2>
+    <p>If you make an account, the server keeps:</p>
+    <ul>
+      <li>Your email address, and your password as a one-way hash. The plain
+        password is never stored and cannot be read back.</li>
+      <li>The files you save to your account, and the settings you save.</li>
+      <li>Your progress numbers: XP, streak, level, and how many times you ran
+        code or used the shell.</li>
+      <li>The date you joined and the date you last signed in.</li>
+      <li>Counts of how often features are used across everyone, such as
+        signups and runs. These are totals with no names attached.</li>
+    </ul>
+
+    <h2>What is never kept</h2>
+    <ul>
+      <li>Your IP address. It is not written to disk anywhere.</li>
+      <li>What you type in the editor. Code stays on your device until you
+        choose to save it.</li>
+      <li>Your browsing history, or what you look at inside the app.</li>
+      <li>Advertising or tracking cookies. There are none.</li>
+      <li>Data sent to any other company. There are no ads, no analytics
+        services and no trackers.</li>
+    </ul>
+    <p>The only cookie is the session cookie that keeps you signed in while
+      you use the site.</p>
+
+    <h2>Your choices</h2>
+    <ul>
+      <li>Download your code at any time from your account files.</li>
+      <li>Export your settings from Settings, then Import them again on
+        another device.</li>
+      <li>Ask for your account to be deleted. That removes your account, your
+        saved files and your settings. Use the Feedback button or the GitHub
+        link below to ask.</li>
+    </ul>
+    <p>Using Jojo Code without an account keeps everything on your device
+      only, and nothing about you is stored on the server.</p>
+
+    <p><a href="/">Back to app</a> <span aria-hidden="true">·</span>
+      <a href="/faq">Frequently Asked Questions</a></p>
+  </main>
+</body>
+</html>

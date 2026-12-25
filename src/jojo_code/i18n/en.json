@@ -123,6 +123,7 @@
   "font.upload_success": "{0} was added.",
   "font.upload_too_big": "That font is too large. The largest we can take is 5 MB.",
   "footer.github": "GitHub",
+  "footer.privacy": "Privacy",
   "footer.text": "Made for dyslexic learners and other learners who code differently.",
   "glass.help": "Change how the panels look.",
   "glass.material_acrylic": "Acrylic",

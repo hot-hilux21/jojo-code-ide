@@ -102,7 +102,7 @@ REQUIRED_SETTINGS_IDS = (
 )
 
 
-def render_index():
+def render_index(path="/"):
     """The page as a reader sees it, in English with default settings.
 
     routes.py reads the config file as module-level globals, so without the
@@ -121,7 +121,7 @@ def render_index():
         app = create_app()
         app.config["TESTING"] = True
         client = app.test_client()
-        response = client.get("/")
+        response = client.get(path)
         assert response.status_code == 200, response.status_code
         return response.get_data(as_text=True)
     finally:
@@ -193,6 +193,21 @@ class TemplateContractTests(RenderedPageFixture):
         # The signed-in name is who the reader is, not button chrome. The
         # icon-only rule targets .btn-label, so it must not live in one.
         self.assertNotIn('class="btn-label"', account.group(0))
+
+    def test_footer_links_the_privacy_page(self):
+        # A privacy promise nobody can find is not a promise, so the link
+        # has to be in the footer of the page a reader actually lands on.
+        footer = re.search(r'<footer class="footer".*?</footer>', self.html, re.S)
+        self.assertIsNotNone(footer)
+        assert footer is not None
+        self.assertIn('<a href="/privacy">Privacy</a>', footer.group(0))
+
+    def test_privacy_page_says_what_the_code_actually_keeps(self):
+        html = render_index("/privacy")
+        self.assertIn("What Jojo Code keeps about you", html)
+        self.assertIn("Your IP address. It is not written to disk anywhere.", html)
+        self.assertIn("There are no ads, no analytics", html)
+        self.assertIn('href="/faq"', html)
 
     def test_toolbar_does_not_slide_to_the_right_edge(self):
         toolbar = re.search(r'\.toolbar\s*\{[^}]*\}', self.css)

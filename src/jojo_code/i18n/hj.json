@@ -123,6 +123,7 @@
   "font.upload_success": "تمت إضافة {0}.",
   "font.upload_too_big": "هذا الخط كبير جداً. الحد الأقصى 5 ميجابايت.",
   "footer.github": "GitHub",
+  "footer.privacy": "الخصوصية",
   "footer.text": "مصنوع لطلاب عسر القراءة ولغيرهم من الطلاب.",
   "glass.help": "غيّر مظهر اللوحات.",
   "glass.material_acrylic": "أكريليك",

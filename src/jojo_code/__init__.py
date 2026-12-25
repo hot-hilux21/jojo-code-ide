@@ -32,6 +32,14 @@ def create_app():
 
     app.add_template_global(icon, 'icon')
 
+    # The hosted site is HTTPS (plain HTTP is redirected to it), so the
+    # session cookie can be marked Secure and never travel in the clear.
+    # The desktop app serves plain HTTP on localhost, where a Secure cookie
+    # would not be sent back and every sign-in would silently fail, so it
+    # is only set when this process is the public site.
+    if on_public_web():
+        app.config['SESSION_COOKIE_SECURE'] = True
+
     @app.before_request
     def validate_host():
         if on_public_web():

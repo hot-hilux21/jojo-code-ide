@@ -131,5 +131,27 @@ class ShutdownTests(unittest.TestCase):
 
 
 
+class SessionCookieSecureTests(unittest.TestCase):
+    """The hosted site is HTTPS, so its session cookie may be Secure.
+
+    The desktop app serves plain HTTP on localhost, where a Secure cookie
+    would not be sent back and every sign-in would silently fail.
+    """
+
+    def make(self, **env):
+        clean = {k: v for k, v in os.environ.items()
+                 if k not in ('WEB', 'SANDBOX', 'SERVER_SOFTWARE')}
+        clean.update(env)
+        with mock.patch.dict(os.environ, clean, clear=True):
+            return create_app()
+
+    def test_a_desktop_run_does_not_mark_the_cookie_secure(self):
+        self.assertFalse(self.make().config.get('SESSION_COOKIE_SECURE', False))
+
+    def test_a_web_run_marks_it_secure(self):
+        app = self.make(SERVER_SOFTWARE='gunicorn/21.2.0')
+        self.assertTrue(app.config['SESSION_COOKIE_SECURE'])
+
+
 if __name__ == '__main__':
     unittest.main()

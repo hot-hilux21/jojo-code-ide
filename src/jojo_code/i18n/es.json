@@ -123,6 +123,7 @@
   "font.upload_success": "Se añadió {0}.",
   "font.upload_too_big": "Esa fuente es demasiado grande. El máximo es 5 MB.",
   "footer.github": "GitHub",
+  "footer.privacy": "Privacidad",
   "footer.text": "Jojo Code - creado con empatía para personas disléxicas y neurodivergentes.",
   "glass.help": "Esto es un aspecto, no una ayuda para leer. Si los bordes suavizados o el color extra dificultan distinguir algo, elige Ninguno (sólido).",
   "glass.material_acrylic": "Acrílico",

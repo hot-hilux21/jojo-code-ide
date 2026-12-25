@@ -123,6 +123,7 @@
   "font.upload_success": "{0} 已添加。",
   "font.upload_too_big": "这个字体太大了。最多只能接收 5 MB。",
   "footer.github": "GitHub",
+  "footer.privacy": "隐私",
   "footer.text": "为读写困难的学习者，以及其他用不同方式学编程的人而做。",
   "glass.help": "改变面板的样子。",
   "glass.material_acrylic": "亚克力",

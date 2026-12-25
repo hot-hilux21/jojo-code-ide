@@ -123,6 +123,7 @@
   "font.upload_success": "{0} を追加しました。",
   "font.upload_too_big": "そのフォントは大きすぎます。受け付けられる上限は 5 MB です。",
   "footer.github": "GitHub",
+  "footer.privacy": "プライバシー",
   "footer.text": "ディスレクシアの学習者と、自分なりのやり方でコードを書くすべての学習者のために作りました。",
   "glass.help": "パネルの見た目を変えます。",
   "glass.material_acrylic": "アクリル",

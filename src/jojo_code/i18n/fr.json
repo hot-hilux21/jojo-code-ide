@@ -123,6 +123,7 @@
   "font.upload_success": "{0} a été ajoutée.",
   "font.upload_too_big": "Cette police est trop volumineuse. La taille maximale est de 5 Mo.",
   "footer.github": "GitHub",
+  "footer.privacy": "Confidentialité",
   "footer.text": "Jojo Code - conçu avec bienveillance pour les élèves dyslexiques et neurodivers.",
   "glass.help": "C'est une apparence, pas une aide à la lecture. Si les bords adoucis ou la couleur supplémentaire rendent quelque chose plus difficile à distinguer, choisissez Aucun (uni).",
   "glass.material_acrylic": "Acrylique",

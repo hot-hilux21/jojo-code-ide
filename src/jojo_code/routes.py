@@ -3180,11 +3180,10 @@ def _faq_colours(config, theme):
     return page_hex, page_fg, scheme
 
 
-@main_bp.route('/faq')
-def faq_page():
-    """The FAQ page, in the reader's own font and theme.
+def _text_page(template):
+    """A server-drawn page with no script of its own: FAQ and privacy.
 
-    The page is drawn by the server and has no script of its own, so the
+    The page is drawn by the server and has no runtime of its own, so the
     font and the colours have to be named here. The app asks the browser
     for them at runtime; a static page has no runtime to ask in.
     """
@@ -3195,7 +3194,7 @@ def faq_page():
     theme = config.get('theme', 'dark')
     page_bg, page_fg, color_scheme = _faq_colours(config, theme)
     return render_template(
-        'faq.html',
+        template,
         config=config,
         theme=theme,
         page_bg=page_bg,
@@ -3206,6 +3205,18 @@ def faq_page():
         version=_package_version(),
         build_commit=_build_commit(),
     )
+
+
+@main_bp.route('/faq')
+def faq_page():
+    """The FAQ page, in the reader's own font and theme."""
+    return _text_page('faq.html')
+
+
+@main_bp.route('/privacy')
+def privacy_page():
+    """What the app keeps about a reader, in the reader's own font."""
+    return _text_page('privacy.html')
 
 
 def _font_faces(chosen):
